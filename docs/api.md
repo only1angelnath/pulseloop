@@ -57,6 +57,13 @@ Members are listed in ring order. Each links to the one before and after it, and
       { "date": "2026-11-29", "calls": 3, "callers": 2 },
       { "date": "2026-11-30", "calls": 9, "callers": 3 }
     ]
+  },
+  "retention": {
+    "network": "onyx-1",
+    "countedSince": "2026-12-01T00:00:00Z",
+    "users": { "count": 6, "month3": 50, "month6": 100 },
+    "transactions": { "count": 31, "month3": 500, "month6": 1500 },
+    "monthlyActive": { "count": 3, "month3": 20, "month6": 50 }
   }
 }
 ```
@@ -67,6 +74,21 @@ Members are listed in ring order. Each links to the one before and after it, and
 - `daily`: one entry per day for the last 30 days, oldest first, zeros included (shortened above).
 
 **What activity means:** transactions that call the realm directly. It does not include page views or link clicks, which are not recorded on chain. Label it "calls" and "callers", not "visitors".
+
+### Retention tracker
+
+Progress towards the Gnome Tavern Builder Retention targets. `retention` is `null` when not available.
+
+| Field | Counts |
+|---|---|
+| `users` | Unique addresses that called the realm since `countedSince` |
+| `transactions` | Successful direct calls since `countedSince` |
+| `monthlyActive` | Unique addresses in the last 30 days |
+
+- All three exclude the realm's deployer, so they can differ from `activity`.
+- We cannot reliably detect team-funded or newly created wallets, which the rules exclude. Label this **an estimate**.
+- The prize counts mainnet. While `network` is a testnet, label it **preview**.
+- Releases, adoption by other projects and community targets are not tracked. Show them as such, never as zero.
 
 ## 3. Join progress: `GET /v1/status?path=...`
 

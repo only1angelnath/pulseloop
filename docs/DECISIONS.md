@@ -1,0 +1,14 @@
+# Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| Nov 30 | Build PulseLoop: webring plus member activity, as one product | Aimed at the judging criteria; no webring seen among listed builds |
+| Nov 30 | One shared repo | Simple for two people |
+| Nov 30 | Ring on chain, stats off chain | gnoweb shows chain state; stats are not needed for the ring to work |
+| Nov 30 | FastAPI, Next.js, SQLite, free hosting tiers | Familiar and free |
+| Dec 1 | Demo members join with an owner-only call after approval | Written while diagnosing stuck deploys. The real cause was an old import path, so joining in `init` still needs testing |
+| Dec 1 | Activity means direct calls and unique callers | Page views are not on chain |
+| Dec 1 | Retention tracker is in scope; on-chain snapshots, vouching, reputation and explorer are stretch | Replaces the Nov 30 list that left all of these out |
+| Dec 1 | Project docs live in `docs/` and are committed | Both of us need them |
+
+Add: date, decision, reason. Do not delete old rows; add a new one that replaces them.

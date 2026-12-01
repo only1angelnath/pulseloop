@@ -1,0 +1,34 @@
+# Testing
+
+## Contracts
+```bash
+cd ~/pulseloop/realm
+(cd ring && gno test .)
+(cd demo/alpha && gno test .)
+```
+Covered: join order and neighbours, re-join updates title, leave, a user account cannot join,
+empty title rejected, only the demo owner can call Join.
+
+Missing:
+- Title longer than 40 bytes
+- Leave by a non-member
+- One-member footer
+- Title containing markdown characters
+- Gas cost of Render and Footer with many members
+
+Useful helpers: `testing.SetRealm(testing.NewCodeRealm(path))`, `testing.NewUserRealm(addr)`, `revive`.
+
+**A passing local test does not prove the imports exist on chain.** Run the pre-deploy check.
+
+## Backend (to do)
+pytest: member list parsing (including escaped titles), activity counting, error codes,
+chain unreachable. Retention: deployer excluded, repeat callers counted once, failed transactions
+ignored, 30-day boundary.
+
+## Frontend (to do)
+Every state listed in DESIGN.md, plus a phone-sized screen.
+
+## Before submitting
+- Follow the join instructions from a fresh address.
+- Open every link in the README while logged out.
+- Compare displayed numbers with the chain for one member.
