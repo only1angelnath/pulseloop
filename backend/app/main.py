@@ -1,15 +1,21 @@
 """PulseLoop API. See docs/api.md for the contract."""
+import asyncio
 import time
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from .chain import ChainClient, ChainError
+from .collector import collect_loop
 from .config import Settings, load_settings
+from .indexer import IndexerClient
 from .ring import Member, fetch_members, first_paragraph, is_member, neighbours, valid_path
+from .stats import activity, badge_svg, parse_utc, retention
+from .store import Store
 
 
 class ApiError(Exception):
@@ -46,7 +52,19 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
         client = httpx.AsyncClient(timeout=10, transport=transport)
         app.state.chain = ChainClient(settings.rpc_url, client)
         app.state.cache = MembersCache(settings.cache_seconds)
+        app.state.store = Store(settings.db_path)
+        task = None
+        if settings.collect_enabled:
+            async def paths() -> list[str]:
+                found = await app.state.cache.get(app.state.chain, settings.ring_path)
+                return [m.path for m in found]
+
+            task = asyncio.create_task(collect_loop(
+                app.state.chain, IndexerClient(settings.indexer_url, client), app.state.store,
+                paths, settings.collect_seconds))
         yield
+        if task:
+            task.cancel()
         await client.aclose()
 
     app = FastAPI(title="PulseLoop API", lifespan=lifespan)
@@ -70,6 +88,16 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
             raise ApiError(400, "invalid_path", "path must be a realm path such as gno.land/r/<address>/<name>.")
         return path
 
+    def stats_for(request: Request, path: str) -> tuple[dict | None, dict | None, int | None]:
+        """(activity, retention, callers30d); all None until the first scan of this realm."""
+        store: Store = request.app.state.store
+        if store.scanned_height(path) is None:
+            return None, None, None
+        calls, now = store.calls(path), datetime.now(timezone.utc)
+        act = activity(calls, now)
+        ret = retention(path, calls, now, parse_utc(settings.counted_since), settings.network)
+        return act, ret, act["callers30d"]
+
     @app.get("/healthz")
     async def healthz():
         return {"ok": True}
@@ -81,7 +109,11 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
             "count": len(found),
             "updatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "members": [
-                {"path": m.path, "title": m.title, "url": realm_url(m.path), "kind": m.kind, "activity": None}
+                {
+                    "path": m.path, "title": m.title, "url": realm_url(m.path), "kind": m.kind,
+                    "activity": (lambda a: None if a is None else {"calls30d": a["calls30d"], "callers30d": a["callers30d"]})(
+                        stats_for(request, m.path)[0]),
+                }
                 for m in found
             ],
         }
@@ -100,6 +132,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
                 description = first_paragraph(await request.app.state.chain.qrender(path))
             except ChainError:
                 description = None
+        act, ret, _ = stats_for(request, path)
         return {
             "path": path,
             "title": entry.title,
@@ -107,9 +140,18 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
             "description": description,
             "url": realm_url(path),
             "neighbours": near,
-            "activity": None,
-            "retention": None,
+            "activity": act,
+            "retention": ret,
         }
+
+    @app.get("/v1/badge.svg")
+    async def badge(request: Request, path: str | None = None):
+        path = checked(path)
+        found = await members_or_502(request)
+        if neighbours(found, path) is None:
+            raise ApiError(404, "not_member", "This realm has not joined the loop.")
+        svg = badge_svg(stats_for(request, path)[2])
+        return Response(svg, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=300"})
 
     @app.get("/v1/status")
     async def status(request: Request, path: str | None = None):

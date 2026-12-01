@@ -11,6 +11,8 @@
 | Dec 1 | Members join inside `init`; replaces the owner-only join call | Tested on Onyx with Gamma. Members only deploy |
 | Dec 1 | Ring v1: admin removal, `Add`/`Drop` listing, `List`, pages, cap of 200 | Changing the ring after recruiting would force every member to redeploy |
 | Dec 1 | README member code also has `JoinLoop` | `init` runs once, so a member that left could not rejoin |
+| Dec 1 | Activity comes from the Onyx indexer, stored in SQLite, re-checking every message | Onyx RPC has no transaction search; the indexer's filter is loose |
+| Dec 1 | Only direct calls to a member count | Calls made through other realms are not visible in the indexer's call data |
 | Dec 1 | Retention tracker is in scope; on-chain snapshots, vouching, reputation and explorer are stretch | Replaces the Nov 30 list that left all of these out |
 | Dec 1 | Project docs live in `docs/` and are committed | Both of us need them |
 

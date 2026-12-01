@@ -20,13 +20,12 @@ Deadline: **18 Dec 2026, 02:00 Lagos** (01:00 UTC). Aim to submit on 17 Dec.
   Named namespaces are not supported.
 
 ## Backend steps
-1. Confirm a data source for Onyx.
-2. `GET /v1/members` from the ring.
-3. `GET /v1/member` and `GET /v1/status`.
-4. Deploy to the VPS with HTTPS.
-5. Collect activity (keep full history, the tracker needs it).
-6. Retention numbers, then the badge.
-7. Stretch items, if everything else works.
+1. Done: data source (the Onyx indexer).
+2. Done: `/v1/members`, `/v1/member`, `/v1/status`.
+3. Done: collect activity, retention numbers, badge.
+4. Check the numbers against the chain by hand.
+5. Deploy to the VPS with HTTPS.
+6. Stretch items, if everything else works.
 
 ## Frontend steps
 1. Ring map on mock data from `api.md`.

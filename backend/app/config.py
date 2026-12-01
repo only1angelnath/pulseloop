@@ -22,6 +22,12 @@ class Settings:
     ring_path: str
     cors_origins: list[str]
     cache_seconds: float
+    indexer_url: str
+    db_path: str
+    collect_seconds: float
+    collect_enabled: bool
+    counted_since: str
+    network: str
 
 
 def load_settings() -> Settings:
@@ -35,4 +41,10 @@ def load_settings() -> Settings:
         ),
         cors_origins=[o.strip() for o in os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()],
         cache_seconds=float(os.environ.get("CACHE_SECONDS", "15")),
+        indexer_url=os.environ.get("INDEXER_URL", "https://indexer.onyx.testnets.gno.land/graphql/query"),
+        db_path=os.environ.get("DB_PATH", str(Path(__file__).resolve().parent.parent / "pulseloop.db")),
+        collect_seconds=float(os.environ.get("COLLECT_SECONDS", "300")),
+        collect_enabled=os.environ.get("COLLECT", "1") == "1",
+        counted_since=os.environ.get("COUNTED_SINCE", "2026-12-01T00:00:00Z"),
+        network=os.environ.get("NETWORK", "onyx-1"),
     )

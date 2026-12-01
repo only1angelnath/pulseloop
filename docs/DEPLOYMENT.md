@@ -52,4 +52,5 @@ gnokey maketx call -pkgpath $NS/ring/v1 -func Remove -args THE_REALM_PATH -gas-f
 A call that adds a member cost about 0.11 GNOT (gas fee plus storage deposit). The ring v1 deploy used 19M gas. The v0 ring and demos are deployed but unused.
 
 ## Backend and frontend
-Not deployed yet. Add steps here when they are.
+Not deployed yet. Run locally with `backend/README.md`. The backend needs a writable folder for
+`pulseloop.db` and keeps running a background collection loop.

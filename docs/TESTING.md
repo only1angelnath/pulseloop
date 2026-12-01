@@ -21,7 +21,7 @@ Useful helpers: `testing.SetRealm(testing.NewCodeRealm(path))`, `testing.NewUser
 **A passing local test does not prove the imports exist on chain.** Run the pre-deploy check.
 
 ## Backend (to do)
-pytest: member list parsing (including escaped titles), activity counting, error codes,
+pytest (`cd backend && python3 -m pytest -q`, 30 tests): member list parsing (including escaped titles), activity counting, error codes,
 chain unreachable. Retention: deployer excluded, repeat callers counted once, failed transactions
 ignored, 30-day boundary.
 

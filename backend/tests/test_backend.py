@@ -49,7 +49,7 @@ class FakeChain:
 
 def make(lines):
     fake = FakeChain(lines)
-    settings = Settings("http://rpc", "https://web.test", RING, ["*"], 0.0)
+    settings = Settings("http://rpc", "https://web.test", RING, ["*"], 0.0, "http://idx", ":memory:", 300, False, "2026-12-01T00:00:00Z", "onyx-1")
     client = TestClient(create_app(settings, httpx.MockTransport(fake)))
     client.__enter__()  # runs the app's startup, which creates the chain client
     return fake, client
@@ -134,7 +134,7 @@ def test_chain_down_serves_last_good_list():
 
 def test_cache_avoids_repeat_queries():
     fake = FakeChain(LINES)
-    settings = Settings("http://rpc", "https://web.test", RING, ["*"], 60.0)
+    settings = Settings("http://rpc", "https://web.test", RING, ["*"], 60.0, "http://idx", ":memory:", 300, False, "2026-12-01T00:00:00Z", "onyx-1")
     client = TestClient(create_app(settings, httpx.MockTransport(fake)))
     client.__enter__()
     client.get("/v1/members")

@@ -9,15 +9,16 @@ Update at the end of every session. Newest state at the top.
 - Demo members `demo/v1/{alpha,beta,gamma}` live, joining in `init`: members only deploy.
 - v0 ring and demos are deployed but unused.
 - Code on GitHub: https://github.com/only1angelnath/pulseloop
-- API drafted in `docs/api.md` (nothing implemented).
+- Backend: `/v1/members`, `/v1/member`, `/v1/status`, `/v1/badge.svg`, calls collected from the Onyx indexer into SQLite, retention numbers.
+- Onyx data source found: `indexer.onyx.testnets.gno.land/graphql/query` (unofficial).
 
 **Not started**
-- Backend, frontend, member stats, retention tracker, badge, demo video.
+- Frontend, backend deployment, demo video.
 
 **Next**
-1. Backend: `GET /v1/members` from the live ring.
+1. Run `python3 -m app.collect` against Onyx and check the numbers by hand.
 2. Ask organisers whether calls through a member realm count (see PRD.md).
-3. Confirm there is an indexer we can use for Onyx.
+3. Deploy the backend (Oracle VPS, HTTPS).
 4. John: ring map and member page on mock data.
 
 **Open questions**

@@ -48,8 +48,13 @@ every member would have to redeploy to move to it. The ring is frozen for recrui
 The backend needs HTTPS, so a domain is decided when it is deployed.
 
 ## Biggest unknown
-We have not confirmed an indexer that serves Onyx. Check this before building member stats.
-If there is none, options are reading blocks over RPC from our own start point, or cutting stats.
+Onyx's RPC cannot search transactions (`tx_search` returns 404). A public indexer does serve Onyx:
+`https://indexer.onyx.testnets.gno.land/graphql/query`. It is not an official, documented service, so
+it may change or go away. The backend keeps every call it has collected in SQLite, so history survives.
+If the indexer disappears, we would have to run our own indexer against the RPC.
+
+The indexer's filter is loose (it returns message types it cannot read), so the backend re-checks
+every message. Calls made through another realm are not counted, only direct calls to a member.
 
 ## Layout
 `realm/` contracts, `backend/`, `frontend/`, `docs/` project docs. `private/` is ignored by git.

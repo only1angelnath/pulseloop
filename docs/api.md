@@ -74,6 +74,7 @@ Members are listed in ring order. Each links to the one before and after it, and
 ```
 
 - `description`: first paragraph of the realm's page, or `null`.
+- `activity` and `retention` are `null` until the first scan of that member finishes.
 - `neighbours.previous` and `next`: `null` when there is only one member.
 - `activity`: `null` when not available. `lastCallAt` is `null` if there were no calls.
 - `daily`: one entry per day for the last 30 days, oldest first, zeros included (shortened above).

@@ -34,6 +34,14 @@ class ChainClient:
         except (ValueError, UnicodeDecodeError) as exc:
             raise ChainError("chain returned an unreadable answer") from exc
 
+    async def latest_height(self) -> int:
+        try:
+            resp = await self.client.get(f"{self.rpc_url}/status")
+            resp.raise_for_status()
+            return int(resp.json()["result"]["sync_info"]["latest_block_height"])
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+            raise ChainError(f"could not read the latest block height: {exc}") from exc
+
     async def qeval(self, expression: str) -> str:
         """Evaluate `pkgpath.Func(args)`; returns the raw answer text."""
         return await self._query("vm/qeval", expression)

@@ -16,10 +16,18 @@ python3 -m uvicorn app.main:app --reload --port 8000
 
 Open http://localhost:8000/v1/members
 
-## Built
+The server also collects calls to every member from the chain's indexer every 5 minutes and keeps
+them in `pulseloop.db` (ignored by git). To see what it finds without starting the server:
 
-`/v1/members`, `/v1/member`, `/v1/status`, `/healthz`. Member activity and retention are `null` until
-a data source is chosen.
+```bash
+python3 -m app.collect
+python3 -m app.collect --path gno.land/r/<address>/<name>
+```
+
+## Endpoints
+
+`/v1/members`, `/v1/member`, `/v1/status`, `/v1/badge.svg`, `/healthz`.
+`activity` and `retention` are `null` for a member until its first scan finishes.
 
 ## Layout
 
@@ -27,5 +35,9 @@ a data source is chosen.
 |---|---|
 | `app/chain.py` | Queries the chain's RPC |
 | `app/ring.py` | Reads the ring, validates paths |
+| `app/indexer.py` | Reads calls from the indexer; checks every message itself |
+| `app/store.py` | SQLite store |
+| `app/collector.py`, `app/collect.py` | Keeps the store up to date; command line |
+| `app/stats.py` | Activity, retention and badge |
 | `app/main.py` | The API |
-| `tests/` | Tests with a fake chain |
+| `tests/` | Tests with a fake chain and a fake indexer |
