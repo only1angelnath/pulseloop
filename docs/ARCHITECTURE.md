@@ -11,23 +11,27 @@ Member realms --Join--> Ring realm (Onyx)
 ```
 
 ## On chain (built)
-- `realm/ring`: ordered list of members `{path, title}` kept in the realm's state.
-  - `Join(title)`: adds the calling realm, or updates its title.
-  - `Leave()`: removes the calling realm.
+- `realm/ring` (v1): ordered list of members `{path, title, listed}` kept in the realm's state.
+  - `Join(title)`: adds the calling realm, or updates its title. `Leave()`: removes it.
+  - `Add(path, title)` and `Drop(path)`: an account lists or unlists a realm under its own address, without code in that realm. At most 3 per address.
+  - `Remove(path)` and `Restore(path)`: admin only. A removed path cannot join until restored.
   - `Footer(path)`: markdown with the two neighbours.
-  - `Size()`, `Render()`.
-- `realm/demo/gamma`: the reference member (joins in `init`). `alpha` and `beta` join by a call.
+  - `List(offset, limit)`: machine-readable lines `path<TAB>title<TAB>code|listed`, 50 at most. `Size()`, `Has(path)`.
+  - `Render(page)`: members 50 per page.
+  - Cap: 200 members. Locally, with 200 members a join used about 18M gas and a leave 23M.
+- `realm/demo/v1/{alpha,beta,gamma}`: example members, all joining in `init`.
+- The first ring, `ring/v0`, and its demos are still deployed but unused.
 
 The chain is the source of truth for membership. The backend only caches it.
 
 **gnoweb cannot read our backend.** Anything shown inside a realm page must come from chain state.
 
-**Deployed code cannot be changed.** Members import `ring/v0` by path. A new ring is a new path, and
-every member would have to redeploy to move to it. Settle the ring before recruiting.
+**Deployed code cannot be changed.** Members import `ring/v1` by path. A new ring is a new path, and
+every member would have to redeploy to move to it. The ring is frozen for recruiting.
 
 ## Off chain (to build)
 - **Backend:** reads the member list, collects call data for members only, serves `api.md`.
-  - The ring has no list function, so the member list is parsed from `Render` output.
+  - The member list comes from `ring.List`, read through the chain's query interface.
   - Descriptions come from the first paragraph of each member's page.
 - **Retention tracker:** computed from the same call data. It needs full history from
   `countedSince`, not only the last 30 days, and excludes the realm's deployer.

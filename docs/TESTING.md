@@ -4,11 +4,10 @@
 ```bash
 cd ~/pulseloop/realm
 (cd ring && gno test .)
-(cd demo/alpha && gno test .)
-(cd demo/gamma && gno test .)
+(cd demo/v1/gamma && gno test .)
 ```
 Covered: join order and neighbours, re-join updates title, leave, a user account cannot join,
-empty title rejected, only the demo owner can call Join.
+bad titles rejected, Add and Drop rules (own path only, valid characters, limit of 3), code join beats listing, admin Remove and Restore, only the admin can remove, paging, cap.
 
 Missing:
 - Title longer than 40 bytes

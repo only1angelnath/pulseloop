@@ -24,7 +24,7 @@ These are our working assumptions. We have not yet interviewed builders to confi
 |---|---|---|
 | R1 | Only a realm can add itself to the ring | Done |
 | R2 | Members link to previous and next neighbour inside their own page | Done |
-| R3 | A member can leave | Done: Gamma and the README code have `LeaveLoop`; Alpha and Beta do not |
+| R3 | A member can leave | Done: `Leave` in the ring, `LeaveLoop` in every demo and the README code |
 | R4 | Ring map of all members | To do |
 | R5 | Member page | To do |
 | R6 | Join instructions and progress | To do |

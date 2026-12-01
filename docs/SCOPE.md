@@ -17,9 +17,9 @@ Build snapshots and vouching as **separate realms** that read or import the ring
 have to redeploy. Snapshots would need the backend to sign transactions, which it does not today.
 
 ## Not built, may be needed
-- Spam moderation (today any realm can join)
 - Rotating neighbours
-- Paging and a machine-readable member list in the ring
+- A way to change or share the admin role (it is fixed to one address)
+- Spam moderation beyond admin removal
 
 ## Cut order if we run late
 1. All stretch items

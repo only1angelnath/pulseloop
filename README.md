@@ -20,10 +20,10 @@ Early work, built for the Gnome Tavern hackathon.
 
 ## See it live
 
-- [Ring](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v0)
-- [Alpha](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/alpha)
-- [Beta](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/beta)
-- [Gamma](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/gamma)
+- [Ring](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1)
+- [Alpha](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha)
+- [Beta](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta)
+- [Gamma](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma)
 
 ## Add your realm
 
@@ -32,7 +32,7 @@ Replace `YOUR_ADDRESS`, `myapp` and `My App`. Titles are 1 to 40 bytes.
 ```go
 package myapp
 
-import "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v0"
+import "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1"
 
 const (
 	selfPath = "gno.land/r/YOUR_ADDRESS/myapp"
@@ -44,12 +44,22 @@ func init(cur realm) {
 	ring.Join(cross(cur), "My App")
 }
 
+// JoinLoop joins again after LeaveLoop. Only the owner can call it.
+func JoinLoop(cur realm) {
+	assertOwner(cur)
+	ring.Join(cross(cur), "My App")
+}
+
 // LeaveLoop removes this realm from PulseLoop. Only the owner can call it.
 func LeaveLoop(cur realm) {
-	if cur.Previous().Address() != owner {
-		panic("only the owner can leave")
-	}
+	assertOwner(cur)
 	ring.Leave(cross(cur))
+}
+
+func assertOwner(cur realm) {
+	if cur.Previous().Address() != owner {
+		panic("only the owner can do this")
+	}
 }
 
 func Render(_ string) string {
@@ -60,7 +70,8 @@ func Render(_ string) string {
 Deploy your realm and wait until it is approved. It joins by itself; there is nothing to call.
 
 - An already deployed realm cannot be changed, so to join, deploy a new version with this code.
-- After `LeaveLoop`, this deployment cannot rejoin.
+- To rejoin after `LeaveLoop`, call `JoinLoop`.
+- Already deployed and cannot change it? Call `Add` on the ring from your account to be listed (at most 3 realms per address). Listed realms appear in the ring and in their neighbours' links, but show no links of their own.
 - If approval takes more than a few minutes, check that every import path exists on chain.
 
 ## Develop
@@ -71,7 +82,7 @@ Requires Gno v1.8.0.
 git clone https://github.com/only1angelnath/pulseloop.git
 cd pulseloop/realm
 (cd ring && gno test .)
-(cd demo/alpha && gno test .)
+(cd demo/v1/gamma && gno test .)
 ```
 
 ## Layout
@@ -85,5 +96,7 @@ cd pulseloop/realm
 
 ## Known limits
 
-- Any realm can join; there is no moderation yet.
+- The ring holds at most 200 members.
+- One admin (the PulseLoop deployer) can remove a member and block its path. This is a trust assumption, and the admin cannot be changed.
 - Deployed code cannot be changed, so a new ring version would be a new path.
+- The ring does not check that a listed realm exists.

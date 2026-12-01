@@ -20,20 +20,24 @@ Members are listed in ring order. Each links to the one before and after it, and
   "updatedAt": "2026-12-01T10:30:00Z",
   "members": [
     {
-      "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/alpha",
+      "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha",
       "title": "Alpha",
-      "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/alpha",
+      "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha",
+      "kind": "code",
       "activity": { "calls30d": 12, "callers30d": 4 }
     },
     {
-      "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/beta",
+      "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta",
       "title": "Beta",
-      "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/beta",
+      "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta",
+      "kind": "listed",
       "activity": null
     }
   ]
 }
 ```
+
+`kind` is `code` (the realm joined itself) or `listed` (its owner added it; it shows no neighbour links). Show listed members differently.
 
 `activity` is `null` when stats are not available. The ring map must work without it.
 
@@ -41,13 +45,13 @@ Members are listed in ring order. Each links to the one before and after it, and
 
 ```json
 {
-  "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/alpha",
+  "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha",
   "title": "Alpha",
   "description": "A demo realm.",
-  "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/alpha",
+  "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha",
   "neighbours": {
-    "previous": { "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/beta", "title": "Beta" },
-    "next": { "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/beta", "title": "Beta" }
+    "previous": { "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta", "title": "Beta" },
+    "next": { "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta", "title": "Beta" }
   },
   "activity": {
     "calls30d": 12,
@@ -103,7 +107,7 @@ For the join screen, since approval on Onyx can take a while.
 | `absent` | Nothing deployed at this path | Deploy your realm |
 | `inert` | Deployed, waiting for approval | Waiting. If it is slow, check your import paths |
 | `live`, `joined: true` | Approved and in the loop | Done: open the member page |
-| `live`, `joined: false` | Approved but not in the loop | This version has no join code, or it left. Deploy a new version |
+| `live`, `joined: false` | Approved but not in the loop | It left or was removed, or has no join code. Try `JoinLoop`, or `Add` from your account |
 
 ## 4. Badge: `GET /v1/badge.svg?path=...`
 
