@@ -1,11 +1,18 @@
 // Package beta is a demo realm that belongs to the loop.
 package beta
 
-import "gno.land/r/pulseloop/ring/v0"
+import "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v0"
 
-const selfPath = "gno.land/r/pulseloop/demo/beta"
+const (
+	selfPath = "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/beta"
+	owner    = address("g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t")
+)
 
-func init(cur realm) {
+// Join adds this realm to the loop. Only the owner can call it.
+func Join(cur realm) {
+	if cur.Previous().Address() != owner {
+		panic("only the owner can join the loop")
+	}
 	ring.Join(cross(cur), "Beta")
 }
 
