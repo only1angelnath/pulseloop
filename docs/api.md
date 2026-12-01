@@ -47,6 +47,7 @@ Members are listed in ring order. Each links to the one before and after it, and
 {
   "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha",
   "title": "Alpha",
+  "kind": "code",
   "description": "A demo realm.",
   "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha",
   "neighbours": {

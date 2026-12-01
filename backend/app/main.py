@@ -1,0 +1,128 @@
+"""PulseLoop API. See docs/api.md for the contract."""
+import time
+from contextlib import asynccontextmanager
+
+import httpx
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from .chain import ChainClient, ChainError
+from .config import Settings, load_settings
+from .ring import Member, fetch_members, first_paragraph, is_member, neighbours, valid_path
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, code: str, message: str):
+        self.status, self.code, self.message = status, code, message
+
+
+class MembersCache:
+    """Keeps the last good member list; serves it if the chain is down."""
+
+    def __init__(self, ttl: float):
+        self.ttl = ttl
+        self.members: list[Member] | None = None
+        self.fetched_at = 0.0
+
+    async def get(self, chain: ChainClient, ring_path: str) -> list[Member]:
+        now = time.monotonic()
+        if self.members is not None and now - self.fetched_at < self.ttl:
+            return self.members
+        try:
+            self.members = await fetch_members(chain, ring_path)
+            self.fetched_at = now
+        except ChainError:
+            if self.members is None:
+                raise
+        return self.members
+
+
+def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
+    settings = settings or load_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        client = httpx.AsyncClient(timeout=10, transport=transport)
+        app.state.chain = ChainClient(settings.rpc_url, client)
+        app.state.cache = MembersCache(settings.cache_seconds)
+        yield
+        await client.aclose()
+
+    app = FastAPI(title="PulseLoop API", lifespan=lifespan)
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET"])
+
+    @app.exception_handler(ApiError)
+    async def api_error(_: Request, exc: ApiError):
+        return JSONResponse({"error": {"code": exc.code, "message": exc.message}}, status_code=exc.status)
+
+    async def members_or_502(request: Request) -> list[Member]:
+        try:
+            return await request.app.state.cache.get(request.app.state.chain, settings.ring_path)
+        except ChainError as exc:
+            raise ApiError(502, "chain_unavailable", "The chain cannot be reached right now.") from exc
+
+    def realm_url(path: str) -> str:
+        return settings.web_url + path.removeprefix("gno.land")
+
+    def checked(path: str | None) -> str:
+        if not valid_path(path):
+            raise ApiError(400, "invalid_path", "path must be a realm path such as gno.land/r/<address>/<name>.")
+        return path
+
+    @app.get("/healthz")
+    async def healthz():
+        return {"ok": True}
+
+    @app.get("/v1/members")
+    async def members(request: Request):
+        found = await members_or_502(request)
+        return {
+            "count": len(found),
+            "updatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "members": [
+                {"path": m.path, "title": m.title, "url": realm_url(m.path), "kind": m.kind, "activity": None}
+                for m in found
+            ],
+        }
+
+    @app.get("/v1/member")
+    async def member(request: Request, path: str | None = None):
+        path = checked(path)
+        found = await members_or_502(request)
+        near = neighbours(found, path)
+        if near is None:
+            raise ApiError(404, "not_member", "This realm has not joined the loop.")
+        entry = next(m for m in found if m.path == path)
+        description = None
+        if entry.kind == "code":
+            try:
+                description = first_paragraph(await request.app.state.chain.qrender(path))
+            except ChainError:
+                description = None
+        return {
+            "path": path,
+            "title": entry.title,
+            "kind": entry.kind,
+            "description": description,
+            "url": realm_url(path),
+            "neighbours": near,
+            "activity": None,
+            "retention": None,
+        }
+
+    @app.get("/v1/status")
+    async def status(request: Request, path: str | None = None):
+        path = checked(path)
+        chain: ChainClient = request.app.state.chain
+        try:
+            deploy = await chain.package_status(path)
+            joined = deploy == "live" and await is_member(chain, settings.ring_path, path)
+        except ChainError as exc:
+            raise ApiError(502, "chain_unavailable", "The chain cannot be reached right now.") from exc
+        return {"path": path, "deploy": deploy, "joined": joined}
+
+    return app
+
+
+app = create_app()

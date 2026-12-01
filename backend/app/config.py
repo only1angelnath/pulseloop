@@ -1,0 +1,38 @@
+"""Settings, read from environment variables (and an optional .env file)."""
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+
+def _load_env_file() -> None:
+    path = Path(__file__).resolve().parent.parent / ".env"
+    if not path.is_file():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip())
+
+
+@dataclass(frozen=True)
+class Settings:
+    rpc_url: str
+    web_url: str
+    ring_path: str
+    cors_origins: list[str]
+    cache_seconds: float
+
+
+def load_settings() -> Settings:
+    _load_env_file()
+    return Settings(
+        rpc_url=os.environ.get("RPC_URL", "https://rpc.onyx.testnets.gno.land:443").rstrip("/"),
+        web_url=os.environ.get("WEB_URL", "https://onyx.testnets.gno.land").rstrip("/"),
+        ring_path=os.environ.get(
+            "RING_PATH",
+            "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1",
+        ),
+        cors_origins=[o.strip() for o in os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()],
+        cache_seconds=float(os.environ.get("CACHE_SECONDS", "15")),
+    )
