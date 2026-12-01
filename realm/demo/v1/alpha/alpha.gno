@@ -1,15 +1,15 @@
-// Package gamma is a demo realm that joins the loop when it is deployed.
-package gamma
+// Package alpha is a demo realm that joins the loop when it is deployed.
+package alpha
 
-import "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v0"
+import "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1"
 
 const (
-	selfPath = "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/gamma"
+	selfPath = "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha"
 	owner    = address("g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t")
 )
 
 func init(cur realm) {
-	ring.Join(cross(cur), "Gamma")
+	ring.Join(cross(cur), "Alpha")
 }
 
 // LeaveLoop removes this realm from the loop. Only the owner can call it.
@@ -22,5 +22,5 @@ func LeaveLoop(cur realm) {
 
 // Render shows the demo page followed by the links to its neighbours.
 func Render(_ string) string {
-	return "# Gamma\n\nA demo realm." + ring.Footer(selfPath)
+	return "# Alpha\n\nA demo realm." + ring.Footer(selfPath)
 }
