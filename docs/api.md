@@ -102,7 +102,8 @@ For the join screen, since approval on Onyx can take a while.
 |---|---|---|
 | `absent` | Nothing deployed at this path | Deploy your realm |
 | `inert` | Deployed, waiting for approval | Waiting. If it is slow, check your import paths |
-| `live` | Approved | Join, if `joined` is `false` |
+| `live`, `joined: true` | Approved and in the loop | Done: open the member page |
+| `live`, `joined: false` | Approved but not in the loop | This version has no join code, or it left. Deploy a new version |
 
 ## 4. Badge: `GET /v1/badge.svg?path=...`
 
@@ -121,7 +122,3 @@ Returns `image/svg+xml`. Shows "PulseLoop" and the 30-day caller count, or "memb
 | 502 | `chain_unavailable` | The chain cannot be reached and nothing is cached |
 
 `/v1/status` never returns `not_member`.
-
-## Open
-
-- Whether a realm can join inside `init` on Onyx. This decides the steps on the join screen.

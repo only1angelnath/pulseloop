@@ -6,8 +6,9 @@
 2. **Member page:** title, description, link to the realm, previous and next, activity, retention progress,
    badge snippet. Retention shows each count against its target, marked "estimate" (and "preview"
    on testnet).
-3. **Join:** code to copy, paste a realm path, progress (not deployed, waiting for approval,
-   ready to join, joined). Exact steps depend on the `init` test.
+3. **Join:** code to copy, deploy instructions, then paste the realm path to see progress
+   (not deployed, waiting for approval, joined). Members never call a join function: the realm
+   joins by itself when approved. Say that an already deployed realm needs a new version.
 
 ## States every screen needs
 - Loading

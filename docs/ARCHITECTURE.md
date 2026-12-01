@@ -16,7 +16,7 @@ Member realms --Join--> Ring realm (Onyx)
   - `Leave()`: removes the calling realm.
   - `Footer(path)`: markdown with the two neighbours.
   - `Size()`, `Render()`.
-- `realm/demo/alpha`, `realm/demo/beta`: example members.
+- `realm/demo/gamma`: the reference member (joins in `init`). `alpha` and `beta` join by a call.
 
 The chain is the source of truth for membership. The backend only caches it.
 

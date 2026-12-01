@@ -23,6 +23,7 @@ Early work, built for the Gnome Tavern hackathon.
 - [Ring](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v0)
 - [Alpha](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/alpha)
 - [Beta](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/beta)
+- [Gamma](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/gamma)
 
 ## Add your realm
 
@@ -38,22 +39,17 @@ const (
 	owner    = address("YOUR_ADDRESS")
 )
 
-// JoinLoop adds this realm to PulseLoop. Only the owner can call it.
-func JoinLoop(cur realm) {
-	assertOwner(cur.Previous().Address())
+// init runs once, when the realm is approved: it adds the realm to PulseLoop.
+func init(cur realm) {
 	ring.Join(cross(cur), "My App")
 }
 
 // LeaveLoop removes this realm from PulseLoop. Only the owner can call it.
 func LeaveLoop(cur realm) {
-	assertOwner(cur.Previous().Address())
-	ring.Leave(cross(cur))
-}
-
-func assertOwner(caller address) {
-	if caller != owner {
-		panic("only the owner can do this")
+	if cur.Previous().Address() != owner {
+		panic("only the owner can leave")
 	}
+	ring.Leave(cross(cur))
 }
 
 func Render(_ string) string {
@@ -61,7 +57,11 @@ func Render(_ string) string {
 }
 ```
 
-Deploy your realm, wait until it is approved, then call `JoinLoop` once.
+Deploy your realm and wait until it is approved. It joins by itself; there is nothing to call.
+
+- An already deployed realm cannot be changed, so to join, deploy a new version with this code.
+- After `LeaveLoop`, this deployment cannot rejoin.
+- If approval takes more than a few minutes, check that every import path exists on chain.
 
 ## Develop
 

@@ -16,7 +16,9 @@ Deadline: **18 Dec 2026, 02:00 Lagos** (01:00 UTC). Aim to submit on 17 Dec.
 - Member list function and paging, or keep parsing `Render`
 - Limit on the number of members
 - Rotating neighbours: now or never for this version
-- Can members join inside `init` on Onyx?
+- Should an already deployed realm be listable without a new version? One option: the ring lets an
+  address register realms under its own `gno.land/r/<address>/` path. Such a member would be
+  listed but show no neighbour links. Named namespaces would need another check.
 
 ## Backend steps
 1. Confirm a data source for Onyx.

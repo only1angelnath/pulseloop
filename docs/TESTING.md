@@ -5,6 +5,7 @@
 cd ~/pulseloop/realm
 (cd ring && gno test .)
 (cd demo/alpha && gno test .)
+(cd demo/gamma && gno test .)
 ```
 Covered: join order and neighbours, re-join updates title, leave, a user account cannot join,
 empty title rejected, only the demo owner can call Join.

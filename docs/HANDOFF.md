@@ -6,7 +6,7 @@ Update at the end of every session. Newest state at the top.
 
 **Working**
 - Ring contract live on Onyx, 5 tests.
-- Demo members Alpha and Beta live and joined; each links to the other.
+- Demo members Alpha, Beta and Gamma live and joined. Gamma joined inside `init`: members only deploy.
 - Code on GitHub: https://github.com/only1angelnath/pulseloop
 - API drafted in `docs/api.md` (nothing implemented).
 
@@ -14,7 +14,7 @@ Update at the end of every session. Newest state at the top.
 - Backend, frontend, member stats, retention tracker, badge, demo video.
 
 **Next**
-1. Test whether a member can join inside `init` on Onyx.
+1. Backend: `GET /v1/members` from the live ring.
 2. Decide what goes into the ring before others join (see IMPLEMENTATION_PLAN.md).
 3. Confirm there is an indexer we can use for Onyx.
 4. John: ring map and member page on mock data.

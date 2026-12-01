@@ -8,6 +8,7 @@
 | Nov 30 | FastAPI, Next.js, SQLite, free hosting tiers | Familiar and free |
 | Dec 1 | Demo members join with an owner-only call after approval | Written while diagnosing stuck deploys. The real cause was an old import path, so joining in `init` still needs testing |
 | Dec 1 | Activity means direct calls and unique callers | Page views are not on chain |
+| Dec 1 | Members join inside `init`; replaces the owner-only join call | Tested on Onyx with Gamma. Members only deploy |
 | Dec 1 | Retention tracker is in scope; on-chain snapshots, vouching, reputation and explorer are stretch | Replaces the Nov 30 list that left all of these out |
 | Dec 1 | Project docs live in `docs/` and are committed | Both of us need them |
 

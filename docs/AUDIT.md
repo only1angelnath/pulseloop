@@ -13,7 +13,7 @@ A first self-review of `ring.gno` on 2026-12-01. Not an independent security aud
 | 1 | Anyone can add realms; no moderation or removal by others | Medium | Open |
 | 2 | Member count is unbounded; `Render`, `Join` and `Footer` scan the whole list, so gas grows with size | Medium | Open, measure |
 | 3 | A title can imitate another project | Low | Open |
-| 4 | A member that exposes no leave call can never leave (true of both demos) | Medium | Template in README has one; demos cannot change |
+| 4 | A member that exposes no leave call can never leave (true of Alpha and Beta) | Medium | README code and Gamma have one; Alpha and Beta cannot change |
 | 5 | The ring cannot be upgraded; members import it by path | Design risk | Decide before recruiting |
 | 6 | A neighbour link can lead to a harmful page | Medium | Open, tied to #1 |
 

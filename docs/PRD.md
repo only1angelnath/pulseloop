@@ -15,7 +15,7 @@ These are our working assumptions. We have not yet interviewed builders to confi
 
 ## Core flow
 1. A builder adds a few lines to their realm and deploys it.
-2. The realm joins the ring.
+2. When the deployment is approved, the realm joins the ring by itself.
 3. Its page now links to two neighbours, and neighbours link to it.
 4. PulseLoop shows the member's page: description, neighbours, activity, retention progress, badge.
 
@@ -24,7 +24,7 @@ These are our working assumptions. We have not yet interviewed builders to confi
 |---|---|---|
 | R1 | Only a realm can add itself to the ring | Done |
 | R2 | Members link to previous and next neighbour inside their own page | Done |
-| R3 | A member can leave | Done in the ring; demo members expose no call for it |
+| R3 | A member can leave | Done: Gamma and the README code have `LeaveLoop`; Alpha and Beta do not |
 | R4 | Ring map of all members | To do |
 | R5 | Member page | To do |
 | R6 | Join instructions and progress | To do |
