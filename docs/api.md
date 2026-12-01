@@ -1,0 +1,105 @@
+# PulseLoop API (draft v1)
+
+Status: **draft, not built yet.** Frontend and backend agree changes here first.
+
+- Local base URL: `http://localhost:8000`. The production URL comes with deployment.
+- All endpoints are read-only `GET`, no login, JSON unless noted.
+- Times are UTC, ISO 8601.
+- A member is identified by its realm path, URL-encoded in `?path=`.
+- `title` and `description` are written by members. Render them as plain text, never as HTML.
+
+The numbers in these examples are **made up** for building the UI. Never show them as real.
+
+## 1. Ring: `GET /v1/members`
+
+Members are listed in ring order. Each links to the one before and after it, and the last wraps to the first. This powers the ring map.
+
+```json
+{
+  "count": 2,
+  "updatedAt": "2026-12-01T10:30:00Z",
+  "members": [
+    {
+      "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/alpha",
+      "title": "Alpha",
+      "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/alpha",
+      "activity": { "calls30d": 12, "callers30d": 4 }
+    },
+    {
+      "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/beta",
+      "title": "Beta",
+      "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/beta",
+      "activity": null
+    }
+  ]
+}
+```
+
+`activity` is `null` when stats are not available. The ring map must work without it.
+
+## 2. Member page: `GET /v1/member?path=...`
+
+```json
+{
+  "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/alpha",
+  "title": "Alpha",
+  "description": "A demo realm.",
+  "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/alpha",
+  "neighbours": {
+    "previous": { "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/beta", "title": "Beta" },
+    "next": { "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/beta", "title": "Beta" }
+  },
+  "activity": {
+    "calls30d": 12,
+    "callers30d": 4,
+    "lastCallAt": "2026-11-30T18:04:00Z",
+    "daily": [
+      { "date": "2026-11-29", "calls": 3, "callers": 2 },
+      { "date": "2026-11-30", "calls": 9, "callers": 3 }
+    ]
+  }
+}
+```
+
+- `description`: first paragraph of the realm's page, or `null`.
+- `neighbours.previous` and `next`: `null` when there is only one member.
+- `activity`: `null` when not available. `lastCallAt` is `null` if there were no calls.
+- `daily`: one entry per day for the last 30 days, oldest first, zeros included (shortened above).
+
+**What activity means:** transactions that call the realm directly. It does not include page views or link clicks, which are not recorded on chain. Label it "calls" and "callers", not "visitors".
+
+## 3. Join progress: `GET /v1/status?path=...`
+
+For the join screen, since approval on Onyx can take a while.
+
+```json
+{ "path": "gno.land/r/example/app", "deploy": "inert", "joined": false }
+```
+
+| `deploy` | Meaning | What to show |
+|---|---|---|
+| `absent` | Nothing deployed at this path | Deploy your realm |
+| `inert` | Deployed, waiting for approval | Waiting. If it is slow, check your import paths |
+| `live` | Approved | Join, if `joined` is `false` |
+
+## 4. Badge: `GET /v1/badge.svg?path=...`
+
+Returns `image/svg+xml`. Shows "PulseLoop" and the 30-day caller count, or "member" when stats are not available.
+
+## Errors
+
+```json
+{ "error": { "code": "not_member", "message": "This realm has not joined the loop." } }
+```
+
+| HTTP | `code` | When |
+|---|---|---|
+| 400 | `invalid_path` | `path` is missing or not a realm path |
+| 404 | `not_member` | `/v1/member` or the badge for a non-member |
+| 502 | `chain_unavailable` | The chain cannot be reached and nothing is cached |
+
+`/v1/status` never returns `not_member`.
+
+## Open
+
+- Whether a realm can join inside `init` on Onyx. This decides the steps on the join screen.
