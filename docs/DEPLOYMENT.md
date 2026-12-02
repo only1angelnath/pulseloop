@@ -54,3 +54,32 @@ A call that adds a member cost about 0.11 GNOT (gas fee plus storage deposit). T
 ## Backend and frontend
 Not deployed yet. Run locally with `backend/README.md`. The backend needs a writable folder for
 `pulseloop.db` and keeps running a background collection loop.
+
+
+## Live backend (Onyx testnet)
+
+- Public API: https://pulseloop.duckdns.org (DuckDNS name, so the address survives a change of server)
+- Host: Oracle Cloud Always Free Arm VM (Ubuntu 24.04, London), 1 OCPU, 6 GB
+- Processes: `pulseloop` (uvicorn on 127.0.0.1:8000, one worker, runs the collector) behind Caddy (HTTPS, certificate renews by itself)
+- Both are systemd services and start on boot; verified by a reboot test on 2026-12-02
+- Firewall: Oracle security list allows 22, 80 and 443; the VM's own iptables rules for 80 and 443 were added and saved with netfilter-persistent
+- Config: `backend/.env` on the VM (not in git); template is `backend/.env.example`
+
+### Update the live backend
+
+    ssh -i ~/.ssh/pulseloop_oracle ubuntu@<vm-ip>
+    cd ~/pulseloop && git pull
+    cd backend && source .venv/bin/activate && pip install -r requirements.txt
+    sudo systemctl restart pulseloop
+
+### Check it
+
+    systemctl is-active pulseloop caddy
+    journalctl -u pulseloop -n 30 --no-pager
+    curl -s https://pulseloop.duckdns.org/v1/members
+
+### Known risks
+
+- Free VMs can be reclaimed when idle; consider Pay As You Go (stays at 0 within free limits)
+- The Onyx indexer used by the collector is not documented as public; plan is a self-hosted tx-indexer
+- CORS_ORIGINS must include the frontend origin once it is deployed

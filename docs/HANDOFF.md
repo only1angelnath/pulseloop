@@ -31,3 +31,5 @@ Update at the end of every session. Newest state at the top.
 - Stuck approval ("inert") was caused by an old import path. `gnomod.toml` files still had the
   placeholder namespace, so local tests passed while the chain could not find the import.
   `gnokey -pkgpath` did not catch it. See the pre-deploy check in DEPLOYMENT.md.
+
+- 2026-12-02: backend live at https://pulseloop.duckdns.org (Oracle VM + Caddy, survives reboot). Next: frontend against live API, CORS for the frontend origin, self-hosted indexer, Discord questions to organisers.
