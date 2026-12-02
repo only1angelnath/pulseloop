@@ -1,13 +1,14 @@
 
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #F0E3CE;
 }
 
 * {
@@ -24,6 +25,11 @@ body {
   min-height: 100vh;
   font-family: 'Plus Jakarta Sans', sans-serif;
   background: #F0E3CE;
+  transition: background-color 0.3s ease;
+}
+
+.dark body {
+  background: #111827;
 }
 
 button,
