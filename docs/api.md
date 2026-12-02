@@ -1,6 +1,6 @@
 # PulseLoop API (draft v1)
 
-Status: **draft, not built yet.** Frontend and backend agree changes here first.
+Status: **live on Onyx** at https://pulseloop.duckdns.org. Frontend and backend agree changes here first.
 
 - Local base URL: `http://localhost:8000`. The production URL comes with deployment.
 - All endpoints are read-only `GET`, no login, JSON unless noted.
@@ -24,7 +24,8 @@ Members are listed in ring order. Each links to the one before and after it, and
       "title": "Alpha",
       "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha",
       "kind": "code",
-      "activity": { "calls30d": 12, "callers30d": 4 }
+      "activity": { "calls30d": 12, "callers30d": 4 },
+      "pulse": { "vouches": 3, "alive": true }
     },
     {
       "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta",
@@ -40,6 +41,8 @@ Members are listed in ring order. Each links to the one before and after it, and
 `kind` is `code` (the realm joined itself) or `listed` (its owner added it; it shows no neighbour links). Show listed members differently.
 
 `activity` is `null` when stats are not available. The ring map must work without it.
+
+`pulse` is the member's vouch count and whether it checked in during the last 30 days. It is `null` when the pulse realm is not set up or cannot be read right now. Show nothing, not zero, in that case.
 
 ## 2. Member page: `GET /v1/member?path=...`
 
@@ -69,6 +72,16 @@ Members are listed in ring order. Each links to the one before and after it, and
     "users": { "count": 6, "month3": 50, "month6": 100 },
     "transactions": { "count": 31, "month3": 500, "month6": 1500 },
     "monthlyActive": { "count": 3, "month3": 20, "month6": 50 }
+  },
+  "pulse": {
+    "vouches": {
+      "count": 3,
+      "fromMembers": 1,
+      "recent": [
+        { "voter": "g1...", "note": "great demo", "at": "2026-12-02T21:36:00Z", "fromMember": true }
+      ]
+    },
+    "checkIn": { "last": "2026-12-02T21:38:00Z", "count": 4, "alive": true }
   }
 }
 ```
@@ -78,6 +91,10 @@ Members are listed in ring order. Each links to the one before and after it, and
 - `neighbours.previous` and `next`: `null` when there is only one member.
 - `activity`: `null` when not available. `lastCallAt` is `null` if there were no calls.
 - `daily`: one entry per day for the last 30 days, oldest first, zeros included (shortened above).
+- `pulse` is `null` when the pulse realm is not set up or cannot be read. `checkIn` is `null` if the member never checked in.
+- `pulse.vouches.recent`: the 10 newest, newest first. `note` is written by the voter: render it as plain text. `voter` is an address.
+- `fromMembers`: vouches from addresses that own a ring member. Any wallet can vouch, so this is the stronger signal. Show both numbers.
+- Vouches and check-ins are read from the pulse realm and cached for about a minute.
 
 **What activity means:** transactions that call the realm directly. It does not include page views or link clicks, which are not recorded on chain. Label it "calls" and "callers", not "visitors".
 

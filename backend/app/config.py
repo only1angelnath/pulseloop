@@ -30,11 +30,15 @@ class Settings:
     network: str
     team_addresses: frozenset[str] = frozenset()
     project_realms: tuple[str, ...] = ()
+    pulse_path: str = ""
+    pulse_cache_seconds: float = 60.0
 
     def project_paths(self) -> list[str]:
         """The ring first, then our other realms, each once."""
         paths = [self.ring_path]
-        paths += [p for p in self.project_realms if p not in paths]
+        for p in ([self.pulse_path] if self.pulse_path else []) + list(self.project_realms):
+            if p not in paths:
+                paths.append(p)
         return paths
 
 
@@ -61,4 +65,6 @@ def load_settings() -> Settings:
         network=os.environ.get("NETWORK", "onyx-1"),
         team_addresses=frozenset(_csv("TEAM_ADDRESSES")),
         project_realms=tuple(_csv("PROJECT_REALMS")),
+        pulse_path=os.environ.get("PULSE_PATH", "").strip(),
+        pulse_cache_seconds=float(os.environ.get("PULSE_CACHE_SECONDS", "60")),
     )

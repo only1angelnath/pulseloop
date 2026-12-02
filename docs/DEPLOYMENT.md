@@ -14,6 +14,7 @@
 | Alpha | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha` |
 | Beta | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta` |
 | Gamma | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma` |
+| Pulse (vouches, check-ins) | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v1` (deployed 2026-12-02, 18.9M gas) |
 
 ## Pre-deploy check
 ```bash
@@ -88,3 +89,13 @@ Not deployed yet. Run locally with `backend/README.md`. The backend needs a writ
 ### Keeping the VM from being reclaimed
 
 Oracle may reclaim an Always Free VM that is idle for 7 days (CPU 95th percentile under 20%, network under 20%, and on A1 shapes memory under 20%; all must hold). A `memhold` systemd service holds about 1.8 GB so memory use stays near 39% of 6 GB, above the line. Verified on the instance Monitoring tab on 2026-12-02. Re-check the Memory Utilization chart weekly. Source: Oracle Always Free Resources page.
+
+## Pulse realm and our own wallets
+
+- Settings on the server (`backend/.env`): `PULSE_PATH` (the pulse realm), `PROJECT_REALMS` (extra realms of ours, optional), `TEAM_ADDRESSES` (never counted).
+- A second Onyx wallet, `tester`, exists to try the realm as an ordinary user. It is funded from the main wallet and listed in `TEAM_ADDRESSES`. Add any new test or team wallet there BEFORE it calls our realms.
+- Seen cost on Onyx: first vouch 0.147 GNOT in total (0.137 storage deposit), check-in 0.072 GNOT.
+- Try it:
+
+      gnokey maketx call -pkgpath "$NS/pulse/v1" -func Vouch -args "$NS/demo/v1/alpha" -args "a note" -gas-fee 10000ugnot -gas-wanted 10000000 -max-deposit 1000000ugnot -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 tester
+      gnokey query vm/qeval -data "$NS/pulse/v1.VouchCount(\"$NS/demo/v1/alpha\")" -remote https://rpc.onyx.testnets.gno.land:443

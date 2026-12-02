@@ -34,3 +34,4 @@ Update at the end of every session. Newest state at the top.
   `gnokey -pkgpath` did not catch it. See the pre-deploy check in DEPLOYMENT.md.
 
 - 2026-12-02: backend live at https://pulseloop.duckdns.org (Oracle VM + Caddy, survives reboot). Next: frontend against live API, CORS for the frontend origin, self-hosted indexer, Discord questions to organisers.
+- 2026-12-02: pulse/v1 live on Onyx (vouch, unvouch, check-in), tested with the tester wallet; backend serves `pulse` in /v1/members and /v1/member. Next: frontend shows vouches and check-in, README, demo video, more real members, mainnet plan.

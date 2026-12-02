@@ -20,5 +20,8 @@
 | Dec 2 | Team wallets are excluded from our numbers (`TEAM_ADDRESSES`); we never fund users | Organisers exclude team-funded wallets; manipulating usage disqualifies |
 | Dec 2 | The "newly created wallets" exclusion no longer applies | Removed by the organisers |
 | Dec 2 | Keep a memory-holding service on the VM | Oracle may reclaim idle Always Free VMs; verified in the instance metrics |
+| Dec 2 | Vouching is open to any wallet | Keeps it decentralised; limits and the from-members count reduce the effect of fake wallets |
+| Dec 2 | Pulse realm `pulse/v1` deployed on Onyx; backend reads it by query and caches it | Realm is the source of truth; no extra storage on our side |
+| Dec 2 | Mainnet package checks go through gpas (gpas.gno.land); mainnet indexer is https://indexer.gno.land/graphql/query | Told by the organisers; the indexer answer was tested |
 
 Add: date, decision, reason. Do not delete old rows; add a new one that replaces them.

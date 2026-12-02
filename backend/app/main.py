@@ -13,6 +13,7 @@ from .chain import ChainClient, ChainError
 from .collector import collect_loop
 from .config import Settings, load_settings
 from .indexer import IndexerClient
+from .pulse import Cache, detail, summary
 from .ring import Member, fetch_members, first_paragraph, is_member, neighbours, valid_path
 from .stats import activity, badge_svg, deployer_of, parse_utc, retention
 from .store import Store
@@ -53,6 +54,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
         app.state.chain = ChainClient(settings.rpc_url, client)
         app.state.cache = MembersCache(settings.cache_seconds)
         app.state.store = Store(settings.db_path)
+        app.state.pulse_cache = Cache(settings.pulse_cache_seconds)
         task = None
         if settings.collect_enabled:
             async def paths() -> list[str]:
@@ -99,6 +101,31 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
         ret = retention(path, calls, now, parse_utc(settings.counted_since), settings.network, settings.team_addresses)
         return act, ret, act["callers30d"]
 
+    async def pulse_summaries(request: Request, found: list[Member]) -> dict:
+        """Vouch count and alive flag for each member; None when the pulse realm is not set up or unreadable."""
+        if not settings.pulse_path:
+            return {m.path: None for m in found}
+        chain, cache, limit = request.app.state.chain, request.app.state.pulse_cache, asyncio.Semaphore(8)
+
+        async def one(m: Member):
+            async with limit:
+                try:
+                    return await cache.get(("summary", m.path), lambda: summary(chain, settings.pulse_path, m.path))
+                except ChainError:
+                    return None
+
+        return dict(zip((m.path for m in found), await asyncio.gather(*(one(m) for m in found))))
+
+    async def pulse_detail(request: Request, found: list[Member], path: str) -> dict | None:
+        if not settings.pulse_path:
+            return None
+        owners = {o for o in (deployer_of(m.path) for m in found) if o}
+        chain, cache = request.app.state.chain, request.app.state.pulse_cache
+        try:
+            return await cache.get(("detail", path), lambda: detail(chain, settings.pulse_path, path, owners))
+        except ChainError:
+            return None
+
     @app.get("/healthz")
     async def healthz():
         return {"ok": True}
@@ -120,6 +147,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
     @app.get("/v1/members")
     async def members(request: Request):
         found = await members_or_502(request)
+        pulses = await pulse_summaries(request, found)
         return {
             "count": len(found),
             "updatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -128,6 +156,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
                     "path": m.path, "title": m.title, "url": realm_url(m.path), "kind": m.kind,
                     "activity": (lambda a: None if a is None else {"calls30d": a["calls30d"], "callers30d": a["callers30d"]})(
                         stats_for(request, m.path)[0]),
+                    "pulse": pulses[m.path],
                 }
                 for m in found
             ],
@@ -157,6 +186,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
             "neighbours": near,
             "activity": act,
             "retention": ret,
+            "pulse": await pulse_detail(request, found, path),
         }
 
     @app.get("/v1/badge.svg")
