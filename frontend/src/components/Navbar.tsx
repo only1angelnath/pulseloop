@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import logo from '../images/lolbg.png'
+import logoLight from '../images/dark.png'
+import logoDark from '../images/light.png'
 import {
   ArrowUpRight,
   Menu,
@@ -32,11 +33,10 @@ function Navbar() {
 
   const location = useLocation()
 
-  // Apply theme globally
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
-    localStorage.setItem('pulseloop-theme', theme)
     document.documentElement.style.colorScheme = theme
+    localStorage.setItem('pulseloop-theme', theme)
   }, [theme])
 
   const toggleTheme = () => {
@@ -56,6 +56,8 @@ function Navbar() {
 
   const closeMenu = () => setMenuOpen(false)
 
+  const currentLogo = theme === 'dark' ? logoDark : logoLight
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#e4d8c5] bg-[#F0E3CE]/95 shadow-sm shadow-black/[0.02] backdrop-blur-xl transition-colors duration-300 dark:border-white/10 dark:bg-[#111827]/95">
       <nav className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
@@ -65,23 +67,18 @@ function Navbar() {
           to="/"
           onClick={closeMenu}
           aria-label="PulseLoop home"
-          className="group flex shrink-0 items-center gap-1"
+          className="flex shrink-0 items-center"
         >
-          <motion.div
-            whileHover={{ scale: 1.06, rotate: -4 }}
-            transition={{ type: 'spring', stiffness: 300 }}
-            className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl"
-          >
-            <img
-            src={logo}
-              alt="PulseLoop logo"
-              className="h-full w-full object-contain"
-            />
-          </motion.div>
-
-          <span className="text-[21px] font-extrabold tracking-tight text-[#171923] dark:text-white">
-            Pulse<span className="text-[#315BFF]">Loop</span>
-          </span>
+          <motion.img
+            key={theme}
+            src={currentLogo}
+            alt="PulseLoop"
+            initial={{ opacity: 0.5 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2 }}
+            whileHover={{ scale: 1.03 }}
+            className="h-auto max-h-[58px] w-[190px] object-contain object-left"
+          />
         </Link>
 
         {/* Desktop navigation */}
@@ -116,7 +113,7 @@ function Navbar() {
         {/* Right actions */}
         <div className="flex items-center gap-3">
 
-          {/* Global theme toggle */}
+          {/* Theme toggle */}
           <motion.button
             type="button"
             whileHover={{ scale: 1.08 }}
