@@ -81,7 +81,7 @@ Not deployed yet. Run locally with `backend/README.md`. The backend needs a writ
 ### Known risks
 
 - Free VMs can be reclaimed when idle; consider Pay As You Go (stays at 0 within free limits)
-- The Onyx indexer used by the collector is not documented as public; plan is a self-hosted tx-indexer
+- The Onyx indexer is confirmed official by the organisers; a self-hosted tx-indexer is now optional. The mainnet indexer endpoint is still to be confirmed
 - CORS_ORIGINS must include the frontend origin once it is deployed
 
 

@@ -10,14 +10,14 @@ Update at the end of every session. Newest state at the top.
 - v0 ring and demos are deployed but unused.
 - Code on GitHub: https://github.com/only1angelnath/pulseloop
 - Backend: `/v1/members`, `/v1/member`, `/v1/status`, `/v1/badge.svg`, calls collected from the Onyx indexer into SQLite, retention numbers.
-- Onyx data source found: `indexer.onyx.testnets.gno.land/graphql/query` (unofficial).
+- Onyx data source: `indexer.onyx.testnets.gno.land/graphql/query`, confirmed official by the organisers (Dec 2).
 
 **Not started**
 - Frontend, backend deployment, demo video.
 
 **Next**
 1. Run `python3 -m app.collect` against Onyx and check the numbers by hand.
-2. Ask organisers whether calls through a member realm count (see PRD.md).
+2. Design and build the check-in and vouching realm (direct calls to our realms are what count).
 3. Deploy the backend (Oracle VPS, HTTPS).
 4. John: ring map and member page on mock data.
 
@@ -25,7 +25,8 @@ Update at the end of every session. Newest state at the top.
 - Licence for the public repo.
 - Admin key: keep the `pulseloop` recovery phrase offline; it cannot be replaced.
 - Is John added as a collaborator? Has he accepted?
-- Do calls that reach the ring through a member realm count towards our own retention targets?
+- Answered Dec 2: only direct calls count; ring v1 alone will not reach the targets. Design the check-in and vouching realm (decision in DECISIONS.md).
+- Is there an activation step for new packages on mainnet, and a mainnet indexer endpoint? (asked in Discord)
 
 **Learned the hard way**
 - Stuck approval ("inert") was caused by an old import path. `gnomod.toml` files still had the

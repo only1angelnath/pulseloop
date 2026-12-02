@@ -42,10 +42,15 @@ These are our working assumptions. We have not yet interviewed builders to confi
 For builders chasing the Builder Retention Prize: how far each member is from the month 3 and
 month 6 targets. It is an estimate, not an official figure. Fields and limits: `api.md`.
 
-## Our own retention (open risk)
-The targets count transactions calling a project's realms. Users cannot call the ring directly:
-`Join` only accepts a realm. We do not know whether calls passed on by a member realm count.
-Ask the organisers.
+## Our own retention
+Answered by the organisers on Dec 2: only transactions that directly call our realms count, not
+calls made through another realm, and only team-funded wallets are excluded (the newly created
+wallets rule was removed).
+
+Ring v1 is joined by member realms calling it from `init`, which does not count, and visitors only
+read pages. So the ring alone will not reach the targets. We add a second realm with actions that
+people call directly and repeatedly (check-in, vouching). It is a separate realm that imports the
+ring, because ring v1 cannot change. We never send GNOT to users to make them use it.
 
 ## Success
 - Hackathon: about 10 real members before submission (target, not guaranteed).

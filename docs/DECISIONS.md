@@ -15,5 +15,10 @@
 | Dec 1 | Only direct calls to a member count | Calls made through other realms are not visible in the indexer's call data |
 | Dec 1 | Retention tracker is in scope; on-chain snapshots, vouching, reputation and explorer are stretch | Replaces the Nov 30 list that left all of these out |
 | Dec 1 | Project docs live in `docs/` and are committed | Both of us need them |
+| Dec 2 | Only direct calls to our realms count for our retention; ring v1 alone cannot reach the targets | Organisers confirmed it. Member realms join from `init` (a cross-realm call) and visitors only read |
+| Dec 2 | Add a separate realm with check-in and vouching that imports the ring | Gives people direct, repeatable calls to our realms. Ring v1 cannot change |
+| Dec 2 | Team wallets are excluded from our numbers (`TEAM_ADDRESSES`); we never fund users | Organisers exclude team-funded wallets; manipulating usage disqualifies |
+| Dec 2 | The "newly created wallets" exclusion no longer applies | Removed by the organisers |
+| Dec 2 | Keep a memory-holding service on the VM | Oracle may reclaim idle Always Free VMs; verified in the instance metrics |
 
 Add: date, decision, reason. Do not delete old rows; add a new one that replaces them.

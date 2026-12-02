@@ -34,7 +34,7 @@ every member would have to redeploy to move to it. The ring is frozen for recrui
   - The member list comes from `ring.List`, read through the chain's query interface.
   - Descriptions come from the first paragraph of each member's page.
 - **Retention tracker:** computed from the same call data. It needs full history from
-  `countedSince`, not only the last 30 days, and excludes the realm's deployer.
+  `countedSince`, not only the last 30 days, and excludes the realm's deployer and our team's wallets.
 - **Store:** SQLite.
 - **Frontend:** Next.js. Reads only the API.
 

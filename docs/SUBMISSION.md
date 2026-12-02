@@ -34,7 +34,7 @@ and be ready to explain any line of it.
 | Followers or members (X, Telegram or Discord) | 200 | 500 |
 | Public updates | 2 a month | 2 a month |
 
-Team-funded and newly created wallets do not count. Manipulating usage numbers disqualifies.
+Team-funded wallets do not count (the organisers removed the newly created wallets rule on Dec 2). Only direct calls to the project's realms count, not calls made through another realm. Manipulating usage numbers disqualifies.
 
 ## Short description (draft)
 PulseLoop is a webring for Gno realms. Apps join the loop, link to their neighbours from their own

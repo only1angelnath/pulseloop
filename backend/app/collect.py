@@ -1,6 +1,6 @@
 """Run one collection round and print what was found.
 
-    python3 -m app.collect                 # every ring member
+    python3 -m app.collect                 # every ring member and our own realms
     python3 -m app.collect --path gno.land/r/<address>/<name>
 """
 import argparse
@@ -33,6 +33,7 @@ async def main() -> None:
             paths = [args.path]
         else:
             paths = [m.path for m in await fetch_members(chain, settings.ring_path)]
+            paths += [p for p in settings.project_paths() if p not in paths]
         print(f"latest block {await chain.latest_height()}; collecting {len(paths)} realm(s)")
         await collect_all(chain, indexer, store, paths)
     now = datetime.now(timezone.utc)
@@ -40,10 +41,10 @@ async def main() -> None:
     for path in paths:
         calls = store.calls(path)
         a = activity(calls, now)
-        r = retention(path, calls, now, since, settings.network)
+        r = retention(path, calls, now, since, settings.network, settings.team_addresses)
         print(f"\n{path}\n  stored calls: {len(calls)}  callers (all time): {len({c for c, _ in calls})}"
               f"\n  30 days: {a['calls30d']} calls, {a['callers30d']} callers, last {a['lastCallAt']}"
-              f"\n  retention (deployer excluded): users {r['users']['count']}, "
+              f"\n  retention (deployer and team excluded): users {r['users']['count']}, "
               f"transactions {r['transactions']['count']}, monthly active {r['monthlyActive']['count']}")
 
 

@@ -91,10 +91,31 @@ Progress towards the Gnome Tavern Builder Retention targets. `retention` is `nul
 | `transactions` | Successful direct calls since `countedSince` |
 | `monthlyActive` | Unique addresses in the last 30 days |
 
-- All three exclude the realm's deployer, so they can differ from `activity`.
-- We cannot reliably detect team-funded or newly created wallets, which the rules exclude. Label this **an estimate**.
+- All three exclude the realm's deployer and our team's wallets (`TEAM_ADDRESSES`), so they can differ from `activity`.
+- Only direct calls count. The organisers confirmed (Dec 2) that calls made through another realm do not. The "newly created wallets" rule was removed; only team-funded wallets are excluded.
+- We cannot tell whether other wallets were funded by their team. Label this **an estimate**.
 - The prize counts mainnet. While `network` is a testnet, label it **preview**.
 - Releases, adoption by other projects and community targets are not tracked. Show them as such, never as zero.
+
+### Our own numbers: `GET /v1/network`
+
+PulseLoop's own progress towards the same targets: direct calls to the ring and our other realms (`PROJECT_REALMS`), with the deployer and team wallets excluded.
+
+```json
+{
+  "network": "onyx-1",
+  "realms": ["gno.land/r/<address>/pulseloop/ring/v1"],
+  "retention": {
+    "network": "onyx-1",
+    "countedSince": "2026-12-01T00:00:00Z",
+    "users": { "count": 0, "month3": 50, "month6": 100 },
+    "transactions": { "count": 0, "month3": 500, "month6": 1500 },
+    "monthlyActive": { "count": 0, "month3": 20, "month6": 50 }
+  }
+}
+```
+
+`retention` is `null` until every listed realm has been scanned once. Same labelling rules as above: an estimate, and a preview while `network` is a testnet.
 
 ## 3. Join progress: `GET /v1/status?path=...`
 

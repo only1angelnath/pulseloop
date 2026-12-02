@@ -35,10 +35,15 @@ def activity(calls: list[tuple[str, datetime]], now: datetime) -> dict:
     }
 
 
-def retention(path: str, calls: list[tuple[str, datetime]], now: datetime, counted_since: datetime, network: str) -> dict:
-    """Progress towards the retention targets. The realm's deployer is not counted."""
-    deployer = deployer_of(path)
-    counted = [(c, t) for c, t in calls if c != deployer and t >= counted_since]
+def retention(path: str, calls: list[tuple[str, datetime]], now: datetime, counted_since: datetime, network: str,
+              excluded: frozenset[str] = frozenset()) -> dict:
+    """Progress towards the retention targets.
+
+    The realm's deployer and any `excluded` addresses (our team) are not counted: the rules
+    exclude team-funded wallets.
+    """
+    skip = set(excluded) | {deployer_of(path)}
+    counted = [(c, t) for c, t in calls if c not in skip and t >= counted_since]
     month = now - timedelta(days=30)
     users = {c for c, _ in counted}
     monthly = {c for c, t in counted if t >= month}

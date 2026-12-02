@@ -201,3 +201,57 @@ def test_api_stats_are_null_before_scan_and_badge_errors():
     r = client.get("/v1/badge.svg", params={"path": "gno.land/r/test/zzz"})
     assert r.status_code == 404 and r.json()["error"]["code"] == "not_member"
     assert client.get("/v1/badge.svg").status_code == 400
+
+
+def test_retention_excludes_team_addresses():
+    since = datetime(2026, 10, 1, tzinfo=timezone.utc)
+    calls = [(DEPLOYER, NOW), ("g1team", NOW), ("g1team", NOW), ("g1a", NOW)]
+    r = retention(PATH, calls, NOW, since, "onyx-1", frozenset({"g1team"}))
+    assert r["users"]["count"] == 1 and r["transactions"]["count"] == 1 and r["monthlyActive"]["count"] == 1
+
+
+def test_settings_read_team_and_project_realms(monkeypatch):
+    from app.config import load_settings
+    monkeypatch.setenv("RING_PATH", "gno.land/r/g1x/ring")
+    monkeypatch.setenv("TEAM_ADDRESSES", " g1a , g1b ,")
+    monkeypatch.setenv("PROJECT_REALMS", "gno.land/r/g1x/pulse, gno.land/r/g1x/ring")
+    s = load_settings()
+    assert s.team_addresses == frozenset({"g1a", "g1b"})
+    assert s.project_paths() == ["gno.land/r/g1x/ring", "gno.land/r/g1x/pulse"]
+    monkeypatch.delenv("PROJECT_REALMS")
+    monkeypatch.delenv("TEAM_ADDRESSES")
+    s = load_settings()
+    assert s.team_addresses == frozenset() and s.project_paths() == ["gno.land/r/g1x/ring"]
+
+
+def network_client(scan_pulse):
+    fake = FakeChain(LINES)
+    pulse = "gno.land/r/test/pulse"
+    settings = Settings("http://rpc", "https://web.test", RING, ["*"], 0.0, "http://idx", ":memory:", 300, False,
+                        "2020-01-01T00:00:00Z", "onyx-1", frozenset({"g1team"}), (pulse,))
+    client = TestClient(create_app(settings, httpx.MockTransport(fake)))
+    client.__enter__()
+    now = datetime.now(timezone.utc)
+    store = client.app.state.store
+    store.save(RING, [Call("h1", 0, 5, "g1a", "Add"), Call("h2", 0, 6, "g1team", "Add"), Call("h3", 0, 7, "g1test", "Add")],
+               {5: now - timedelta(hours=3), 6: now - timedelta(hours=2), 7: now - timedelta(hours=1)}, 10)
+    if scan_pulse:
+        store.save(pulse, [Call("h4", 0, 8, "g1a", "Vouch"), Call("h5", 0, 9, "g1b", "Vouch")],
+                   {8: now - timedelta(hours=1), 9: now - timedelta(minutes=30)}, 10)
+    return client, pulse
+
+
+def test_network_numbers_cover_all_our_realms_without_team_or_deployer():
+    client, pulse = network_client(True)
+    body = client.get("/v1/network").json()
+    assert body["realms"] == [RING, pulse]
+    r = body["retention"]
+    # g1team is excluded; the test realms are not under a g1 address, so there is no deployer to skip
+    assert r["transactions"]["count"] == 4 and r["users"]["count"] == 3 and r["monthlyActive"]["count"] == 3
+    assert r["users"]["month3"] == 50 and r["transactions"]["month6"] == 1500
+
+
+def test_network_is_null_until_every_realm_is_scanned():
+    client, _ = network_client(False)
+    body = client.get("/v1/network").json()
+    assert body["retention"] is None and len(body["realms"]) == 2

@@ -28,6 +28,18 @@ class Settings:
     collect_enabled: bool
     counted_since: str
     network: str
+    team_addresses: frozenset[str] = frozenset()
+    project_realms: tuple[str, ...] = ()
+
+    def project_paths(self) -> list[str]:
+        """The ring first, then our other realms, each once."""
+        paths = [self.ring_path]
+        paths += [p for p in self.project_realms if p not in paths]
+        return paths
+
+
+def _csv(name: str) -> list[str]:
+    return [v.strip() for v in os.environ.get(name, "").split(",") if v.strip()]
 
 
 def load_settings() -> Settings:
@@ -47,4 +59,6 @@ def load_settings() -> Settings:
         collect_enabled=os.environ.get("COLLECT", "1") == "1",
         counted_since=os.environ.get("COUNTED_SINCE", "2026-12-01T00:00:00Z"),
         network=os.environ.get("NETWORK", "onyx-1"),
+        team_addresses=frozenset(_csv("TEAM_ADDRESSES")),
+        project_realms=tuple(_csv("PROJECT_REALMS")),
     )

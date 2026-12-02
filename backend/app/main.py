@@ -14,7 +14,7 @@ from .collector import collect_loop
 from .config import Settings, load_settings
 from .indexer import IndexerClient
 from .ring import Member, fetch_members, first_paragraph, is_member, neighbours, valid_path
-from .stats import activity, badge_svg, parse_utc, retention
+from .stats import activity, badge_svg, deployer_of, parse_utc, retention
 from .store import Store
 
 
@@ -57,7 +57,8 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
         if settings.collect_enabled:
             async def paths() -> list[str]:
                 found = await app.state.cache.get(app.state.chain, settings.ring_path)
-                return [m.path for m in found]
+                paths = [m.path for m in found]
+                return paths + [p for p in settings.project_paths() if p not in paths]
 
             task = asyncio.create_task(collect_loop(
                 app.state.chain, IndexerClient(settings.indexer_url, client), app.state.store,
@@ -95,12 +96,26 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
             return None, None, None
         calls, now = store.calls(path), datetime.now(timezone.utc)
         act = activity(calls, now)
-        ret = retention(path, calls, now, parse_utc(settings.counted_since), settings.network)
+        ret = retention(path, calls, now, parse_utc(settings.counted_since), settings.network, settings.team_addresses)
         return act, ret, act["callers30d"]
 
     @app.get("/healthz")
     async def healthz():
         return {"ok": True}
+
+    @app.get("/v1/network")
+    async def network(request: Request):
+        """Our own progress: direct calls to PulseLoop's realms, team and deployer excluded."""
+        store: Store = request.app.state.store
+        paths = settings.project_paths()
+        body = {"network": settings.network, "realms": paths, "retention": None}
+        if any(store.scanned_height(p) is None for p in paths):
+            return body
+        merged = [call for p in paths for call in store.calls(p)]
+        excluded = settings.team_addresses | {deployer_of(p) for p in paths}
+        body["retention"] = retention(paths[0], merged, datetime.now(timezone.utc),
+                                      parse_utc(settings.counted_since), settings.network, excluded)
+        return body
 
     @app.get("/v1/members")
     async def members(request: Request):
