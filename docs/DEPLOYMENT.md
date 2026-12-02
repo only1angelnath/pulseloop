@@ -83,3 +83,8 @@ Not deployed yet. Run locally with `backend/README.md`. The backend needs a writ
 - Free VMs can be reclaimed when idle; consider Pay As You Go (stays at 0 within free limits)
 - The Onyx indexer used by the collector is not documented as public; plan is a self-hosted tx-indexer
 - CORS_ORIGINS must include the frontend origin once it is deployed
+
+
+### Keeping the VM from being reclaimed
+
+Oracle may reclaim an Always Free VM that is idle for 7 days (CPU 95th percentile under 20%, network under 20%, and on A1 shapes memory under 20%; all must hold). A `memhold` systemd service holds about 1.8 GB so memory use stays near 39% of 6 GB, above the line. Verified on the instance Monitoring tab on 2026-12-02. Re-check the Memory Utilization chart weekly. Source: Oracle Always Free Resources page.
