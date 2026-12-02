@@ -30,6 +30,7 @@ function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#e4d8c5] bg-[#F0E3CE]/90 backdrop-blur-xl">
       <nav className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
+
         {/* Brand */}
         <Link
           to="/"
@@ -58,8 +59,8 @@ function Navbar() {
               to={link.href}
               className={`relative rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all duration-200 ${
                 isActive(link.href)
-                  ? 'border-[#315BFF]/30 bg-{#F0E3CE} text-[#315BFF]'
-                : 'border-transparent text-[#666773] hover:border-[#315BFF]/40 hover:bg-{#F0E3CE}/40 hover:text-[#315BFF]'
+                  ? 'border-[#315BFF]/30 bg-[#F0E3CE] text-[#315BFF]'
+                  : 'border-transparent bg-transparent text-[#666773] hover:border-[#315BFF]/40 hover:bg-[#F0E3CE]/40 hover:text-[#315BFF]'
               }`}
             >
               {link.label}
@@ -140,6 +141,7 @@ function Navbar() {
                     }`}
                   >
                     {link.label}
+
                     {isActive(link.href) && (
                       <span className="h-1.5 w-1.5 rounded-full bg-[#315BFF]" />
                     )}
