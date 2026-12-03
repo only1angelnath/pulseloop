@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import {
@@ -9,82 +9,104 @@ import {
   Users,
   RefreshCw,
   X,
+  Activity,
+  ShieldCheck,
+  HeartPulse,
+  Heart,
+  Zap,
 } from 'lucide-react'
 import { api } from '../services/api'
+
+interface MemberActivity {
+  calls30d: number
+  callers30d: number
+}
+
+interface MemberPulse {
+  vouches: number
+  alive: boolean
+}
 
 interface Member {
   path: string
   title: string
   kind: string
-  description: string | null
   url: string
+  activity: MemberActivity | null
+  pulse: MemberPulse | null
 }
 
-function extractMembers(payload: unknown): Member[] {
-  if (Array.isArray(payload)) {
-    return payload as Member[]
-  }
+interface RetentionMetric {
+  count: number
+  month3: number
+  month6: number
+}
 
-  if (payload && typeof payload === 'object') {
-    const record = payload as Record<string, unknown>
+interface NetworkRetention {
+  network: string
+  countedSince: string
+  users: RetentionMetric
+  transactions: RetentionMetric
+  monthlyActive: RetentionMetric
+}
 
-    const candidates = [
-      record.members,
-      record.items,
-      record.results,
-      record.data,
-    ]
+interface MembersResponse {
+  count: number
+  updatedAt: string
+  members: Member[]
+}
 
-    for (const candidate of candidates) {
-      if (Array.isArray(candidate)) {
-        return candidate as Member[]
-      }
-    }
-  }
+interface NetworkResponse {
+  network: string
+  realms: string[]
+  retention: NetworkRetention | null
+}
 
-  return []
+function formatNumber(value: number | undefined) {
+  return (value ?? 0).toLocaleString()
 }
 
 function MembersPage() {
   const [members, setMembers] = useState<Member[]>([])
+  const [network, setNetwork] = useState<NetworkResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
 
-  useEffect(() => {
-    const controller = new AbortController()
+  const loadMembers = useCallback(async () => {
+    setLoading(true)
+    setError('')
 
-    async function loadMembers() {
+    try {
+      const response = await api.get<MembersResponse>('/v1/members')
+
+      setMembers(response.data.members ?? [])
+
+      // Network statistics are supplementary.
+      // A network request failure should not hide the member directory.
       try {
-        setLoading(true)
-        setError('')
+        const networkResponse =
+          await api.get<NetworkResponse>('/v1/network')
 
-        const response = await api.get<unknown>(
-          '/v1/members',
-          { signal: controller.signal }
-        )
-
-        setMembers(extractMembers(response.data))
-      } catch (err) {
-        if (controller.signal.aborted) return
-
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'Unable to load members. Please try again.'
-        )
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
+        setNetwork(networkResponse.data)
+      } catch {
+        setNetwork(null)
       }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load members. Please try again.'
+      )
+    } finally {
+      setLoading(false)
     }
-
-    loadMembers()
-
-    return () => controller.abort()
   }, [])
+
+  useEffect(() => {
+    loadMembers()
+  }, [loadMembers])
 
   const categories = useMemo(() => {
     const unique = Array.from(
@@ -109,7 +131,6 @@ function MembersPage() {
       const matchesSearch =
         !query ||
         member.title?.toLowerCase().includes(query) ||
-        member.description?.toLowerCase().includes(query) ||
         member.kind?.toLowerCase().includes(query) ||
         member.path?.toLowerCase().includes(query)
 
@@ -117,13 +138,24 @@ function MembersPage() {
     })
   }, [members, search, activeCategory])
 
+  const aliveMembers = members.filter(
+    (member) => member.pulse?.alive
+  ).length
+
+  const totalVouches = members.reduce(
+    (total, member) => total + (member.pulse?.vouches ?? 0),
+    0
+  )
+
   function clearSearch() {
     setSearch('')
     setActiveCategory('All')
   }
 
+  const retention = network?.retention
+
   return (
-    <main className="min-h-screen bg-[#F0E3CE] px-5 pb-24 pt-32 text-[#252B25] transition-colors duration-300 dark:bg-[#111827] dark:text-white sm:px-8">
+    <main className="min-h-screen bg-[#F0E3CE] px-5 pb-24 pt-28 text-[#252B25] transition-colors duration-300 dark:bg-[#111827] dark:text-white sm:px-8 sm:pt-32">
       <div className="mx-auto max-w-7xl">
 
         {/* Header */}
@@ -131,7 +163,7 @@ function MembersPage() {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mb-12"
+          className="mb-10"
         >
           <div className="mb-5 flex items-center gap-2 text-sm font-semibold text-[#315BFF]">
             <Users size={17} />
@@ -155,9 +187,10 @@ function MembersPage() {
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#315BFF]/10 text-[#315BFF]">
                 <Users size={21} />
               </div>
+
               <div>
-                <p className="text-2xl font-extrabold">
-                  {loading ? '—' : members.length}
+                <p className="text-2xl font-extrabold tabular-nums">
+                  {loading ? '—' : formatNumber(members.length)}
                 </p>
                 <p className="text-xs font-medium text-[#77766C] dark:text-[#8995A8]">
                   Registered members
@@ -167,8 +200,186 @@ function MembersPage() {
           </div>
         </motion.section>
 
+        {/* Network overview */}
+        <section className="mb-12">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-extrabold tracking-tight">
+                Network overview
+              </h2>
+              <p className="mt-1 text-sm text-[#77766C] dark:text-[#8995A8]">
+                Live information from the PulseLoop API
+              </p>
+            </div>
+
+            <button
+              onClick={loadMembers}
+              disabled={loading}
+              aria-label="Refresh network data"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#252B25]/10 bg-white/50 text-[#315BFF] transition hover:bg-white disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04]"
+            >
+              <RefreshCw
+                size={17}
+                className={loading ? 'animate-spin' : ''}
+              />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="rounded-2xl border border-[#252B25]/10 bg-white/45 p-4 dark:border-white/10 dark:bg-white/[0.035] sm:p-5">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#315BFF]/10 text-[#315BFF]">
+                <Users size={19} />
+              </div>
+              <p className="text-2xl font-extrabold tabular-nums">
+                {loading ? '—' : formatNumber(members.length)}
+              </p>
+              <p className="mt-1 text-xs text-[#77766C] dark:text-[#8995A8]">
+                Registered realms
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#252B25]/10 bg-white/45 p-4 dark:border-white/10 dark:bg-white/[0.035] sm:p-5">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
+                <HeartPulse size={19} />
+              </div>
+              <p className="text-2xl font-extrabold tabular-nums">
+                {loading ? '—' : formatNumber(aliveMembers)}
+              </p>
+              <p className="mt-1 text-xs text-[#77766C] dark:text-[#8995A8]">
+                Active members
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#252B25]/10 bg-white/45 p-4 dark:border-white/10 dark:bg-white/[0.035] sm:p-5">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600">
+                <ShieldCheck size={19} />
+              </div>
+              <p className="text-2xl font-extrabold tabular-nums">
+                {loading ? '—' : formatNumber(totalVouches)}
+              </p>
+              <p className="mt-1 text-xs text-[#77766C] dark:text-[#8995A8]">
+                Total vouches
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#252B25]/10 bg-white/45 p-4 dark:border-white/10 dark:bg-white/[0.035] sm:p-5">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-600">
+                <Activity size={19} />
+              </div>
+              <p className="text-2xl font-extrabold tabular-nums">
+                {loading
+                  ? '—'
+                  : formatNumber(
+                      members.reduce(
+                        (total, member) =>
+                          total + (member.activity?.calls30d ?? 0),
+                        0
+                      )
+                    )}
+              </p>
+              <p className="mt-1 text-xs text-[#77766C] dark:text-[#8995A8]">
+                Calls in 30 days
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Retention metrics */}
+        {retention && (
+          <section className="mb-12">
+            <div className="mb-5">
+              <h2 className="text-xl font-extrabold tracking-tight">
+                Network growth
+              </h2>
+              <p className="mt-1 text-sm text-[#77766C] dark:text-[#8995A8]">
+                Usage progress since {retention.countedSince.slice(0, 10)}
+              </p>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-3">
+              {[
+                {
+                  label: 'Unique users',
+                  metric: retention.users,
+                },
+                {
+                  label: 'Transactions',
+                  metric: retention.transactions,
+                },
+                {
+                  label: 'Monthly active users',
+                  metric: retention.monthlyActive,
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-2xl border border-[#252B25]/10 bg-white/45 p-5 dark:border-white/10 dark:bg-white/[0.035]"
+                >
+                  <p className="text-sm font-semibold text-[#77766C] dark:text-[#8995A8]">
+                    {item.label}
+                  </p>
+
+                  <p className="mt-3 text-3xl font-extrabold tabular-nums">
+                    {formatNumber(item.metric.count)}
+                  </p>
+
+                  <div className="mt-4 flex items-center justify-between gap-3 text-xs text-[#77766C] dark:text-[#8995A8]">
+                    <span>3-month target</span>
+                    <span className="font-bold text-[#252B25] dark:text-white">
+                      {formatNumber(item.metric.month3)}
+                    </span>
+                  </div>
+
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#252B25]/10 dark:bg-white/10">
+                    <div
+                      className="h-full rounded-full bg-[#315BFF]"
+                      style={{
+                        width: `${Math.min(
+                          100,
+                          item.metric.month3 > 0
+                            ? (item.metric.count / item.metric.month3) * 100
+                            : 0
+                        )}%`,
+                      }}
+                    />
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between text-xs text-[#77766C] dark:text-[#8995A8]">
+                    <span>6-month target</span>
+                    <span className="font-bold text-[#252B25] dark:text-white">
+                      {formatNumber(item.metric.month6)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {!loading && network && !retention && (
+          <div className="mb-12 flex items-start gap-3 rounded-2xl border border-[#315BFF]/15 bg-[#315BFF]/5 p-5">
+            <Activity size={19} className="mt-0.5 shrink-0 text-[#315BFF]" />
+            <div>
+              <p className="text-sm font-bold">Network statistics are syncing</p>
+              <p className="mt-1 text-xs leading-5 text-[#77766C] dark:text-[#B8BECA]">
+                Overall growth metrics will appear after the backend finishes
+                scanning all project realms.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Search and filters */}
         <section className="mb-9">
+          <div className="mb-5">
+            <h2 className="text-xl font-extrabold tracking-tight">
+              Explore members
+            </h2>
+            <p className="mt-1 text-sm text-[#77766C] dark:text-[#8995A8]">
+              Find realms and see their activity across the network.
+            </p>
+          </div>
+
           <div className="relative mb-5">
             <Search
               size={19}
@@ -216,7 +427,9 @@ function MembersPage() {
           <p className="text-sm font-bold">
             {loading
               ? 'Loading members...'
-              : `${filteredMembers.length} ${filteredMembers.length === 1 ? 'member' : 'members'} found`}
+              : `${filteredMembers.length} ${
+                  filteredMembers.length === 1 ? 'member' : 'members'
+                } found`}
           </p>
 
           {(search || activeCategory !== 'All') && (
@@ -262,7 +475,7 @@ function MembersPage() {
             </p>
 
             <button
-              onClick={() => window.location.reload()}
+              onClick={loadMembers}
               className="mt-6 rounded-xl bg-[#315BFF] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#2448D8]"
             >
               Try again
@@ -312,15 +525,15 @@ function MembersPage() {
                   duration: 0.35,
                   delay: Math.min(index * 0.05, 0.3),
                 }}
-                className="group flex min-h-[245px] flex-col rounded-2xl border border-[#252B25]/10 bg-white/45 p-6 transition duration-300 hover:-translate-y-1 hover:border-[#315BFF]/40 hover:bg-white/75 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.07]"
+                className="group flex min-h-[300px] flex-col rounded-2xl border border-[#252B25]/10 bg-white/45 p-5 transition duration-300 hover:-translate-y-1 hover:border-[#315BFF]/40 hover:bg-white/75 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.07] sm:p-6"
               >
-                <div className="mb-6 flex items-start justify-between">
+                <div className="mb-5 flex items-start justify-between">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#315BFF]/10 text-[#315BFF] transition group-hover:bg-[#315BFF] group-hover:text-white">
                     <Globe2 size={22} />
                   </div>
 
                   {member.kind && (
-                    <span className="rounded-full bg-[#315BFF]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#315BFF] dark:text-[#8EA7FF]">
+                    <span className="max-w-[55%] truncate rounded-full bg-[#315BFF]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#315BFF] dark:text-[#8EA7FF]">
                       {member.kind}
                     </span>
                   )}
@@ -330,15 +543,75 @@ function MembersPage() {
                   {member.title || 'Untitled member'}
                 </h2>
 
-                <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-[#666773] dark:text-[#B8BECA]">
-                  {member.description || 'Explore this member and learn more about their realm.'}
+                <p className="mt-2 break-all text-xs leading-5 text-[#77766C] dark:text-[#8995A8]">
+                  {member.path}
                 </p>
 
-                <div className="mt-6 flex items-center justify-between border-t border-[#252B25]/10 pt-4 dark:border-white/10">
-                  <span className="max-w-[65%] truncate text-xs text-[#77766C] dark:text-[#8995A8]">
-                    {member.path}
+                {/* Pulse information */}
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl bg-[#252B25]/[0.04] p-3 dark:bg-white/[0.045]">
+                    <div className="flex items-center gap-1.5 text-[#77766C] dark:text-[#8995A8]">
+                      <ShieldCheck size={14} />
+                      <span className="text-[10px] font-semibold">
+                        Vouches
+                      </span>
+                    </div>
+                    <p className="mt-2 text-lg font-extrabold tabular-nums">
+                      {member.pulse
+                        ? formatNumber(member.pulse.vouches)
+                        : '—'}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-[#252B25]/[0.04] p-3 dark:bg-white/[0.045]">
+                    <div className="flex items-center gap-1.5 text-[#77766C] dark:text-[#8995A8]">
+                      <Heart size={14} />
+                      <span className="text-[10px] font-semibold">
+                        Pulse status
+                      </span>
+                    </div>
+
+                    <div className="mt-2 flex items-center gap-1.5">
+                      {member.pulse ? (
+                        <>
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              member.pulse.alive
+                                ? 'bg-emerald-500'
+                                : 'bg-[#999999]'
+                            }`}
+                          />
+                          <span className="text-sm font-bold">
+                            {member.pulse.alive ? 'Alive' : 'Inactive'}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-sm font-bold text-[#77766C] dark:text-[#8995A8]">
+                          Unavailable
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Activity information */}
+                <div className="mt-3 flex items-center justify-between gap-3 text-xs text-[#77766C] dark:text-[#8995A8]">
+                  <span className="flex items-center gap-1.5">
+                    <Zap size={13} />
+                    {member.activity
+                      ? `${formatNumber(member.activity.calls30d)} calls`
+                      : 'Activity unavailable'}
                   </span>
 
+                  <span className="flex items-center gap-1.5">
+                    <Users size={13} />
+                    {member.activity
+                      ? `${formatNumber(member.activity.callers30d)} callers`
+                      : '—'}
+                  </span>
+                </div>
+
+                <div className="mt-auto flex items-center justify-end border-t border-[#252B25]/10 pt-4 dark:border-white/10">
                   <Link
                     to={`/member?path=${encodeURIComponent(member.path)}`}
                     className="inline-flex items-center gap-2 text-xs font-extrabold text-[#315BFF] transition group-hover:gap-3 dark:text-[#8EA7FF]"
@@ -354,7 +627,7 @@ function MembersPage() {
 
         {/* Bottom note */}
         {!loading && !error && members.length > 0 && (
-          <div className="mt-12 flex flex-col items-center justify-between gap-4 rounded-2xl bg-[#315BFF] px-6 py-7 text-white sm:flex-row sm:px-8">
+          <div className="mt-12 flex flex-col items-start justify-between gap-5 rounded-2xl bg-[#315BFF] px-6 py-7 text-white sm:flex-row sm:items-center sm:px-8">
             <div>
               <h3 className="text-lg font-extrabold">
                 Your realm belongs in the loop.
