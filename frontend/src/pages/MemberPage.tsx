@@ -1,6 +1,10 @@
 
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import {
+  Link,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom'
 import { motion } from 'motion/react'
 import {
   ArrowLeft,
@@ -64,11 +68,6 @@ interface Member {
   retention: RetentionData | null
 }
 
-const colors = {
-  accent: '#315BFF',
-  lightAccent: '#8EA7FF',
-}
-
 function formatDate(value: string | null | undefined) {
   if (!value) return 'Unavailable'
 
@@ -108,6 +107,7 @@ function MetricCard({
     <motion.div
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
       className="rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/50 dark:bg-white/[0.04] p-6 transition-colors duration-300"
     >
       <div className="flex items-center justify-between">
@@ -123,11 +123,11 @@ function MetricCard({
         </div>
       </div>
 
-      <h3 className="text-3xl font-bold mt-5 tracking-tight">
+      <h3 className="mt-5 text-3xl font-bold tracking-tight">
         {value}
       </h3>
 
-      <p className="text-xs text-[#77766C] dark:text-[#B8BECA] mt-2">
+      <p className="mt-2 text-xs text-[#77766C] dark:text-[#B8BECA]">
         {description}
       </p>
     </motion.div>
@@ -136,7 +136,10 @@ function MetricCard({
 
 function MemberPage() {
   const [searchParams] = useSearchParams()
-  const path = searchParams.get('path')
+  const params = useParams()
+
+  // Supports /member?path=... and /members/:id
+  const path = searchParams.get('path') || params.id || ''
 
   const [member, setMember] = useState<Member | null>(null)
   const [loading, setLoading] = useState(true)
@@ -147,6 +150,7 @@ function MemberPage() {
 
     async function fetchMember() {
       if (!path) {
+        setMember(null)
         setError('No member path was provided.')
         setLoading(false)
         return
@@ -165,7 +169,9 @@ function MemberPage() {
         setMember(response.data)
       } catch {
         if (!controller.signal.aborted) {
-          setError('Unable to load member details. Please try again.')
+          setError(
+            'Unable to load member details. Please try again.'
+          )
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -182,9 +188,10 @@ function MemberPage() {
   const pageClass =
     'min-h-screen bg-[#F0E3CE] dark:bg-[#111827] text-[#252B25] dark:text-white transition-colors duration-300'
 
+  // Loading state
   if (loading) {
     return (
-      <main className={`${pageClass} flex items-center justify-center`}>
+      <main className={`${pageClass} flex items-center justify-center px-5`}>
         <div className="flex items-center gap-3 text-sm text-[#77766C] dark:text-[#B8BECA]">
           <LoaderCircle
             className="animate-spin text-[#315BFF] dark:text-[#8EA7FF]"
@@ -196,10 +203,15 @@ function MemberPage() {
     )
   }
 
+  // Error state
   if (error || !member) {
     return (
       <main className={`${pageClass} flex items-center justify-center px-5`}>
-        <div className="max-w-md text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="max-w-md text-center"
+        >
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-500/10">
             <AlertCircle className="text-red-500" size={30} />
           </div>
@@ -219,7 +231,7 @@ function MemberPage() {
             <ArrowLeft size={16} />
             Back home
           </Link>
-        </div>
+        </motion.div>
       </main>
     )
   }
@@ -244,7 +256,7 @@ function MemberPage() {
 
   return (
     <main className={pageClass}>
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 py-10 md:py-14">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10 py-10 md:py-14">
 
         {/* Back navigation */}
 
@@ -265,14 +277,13 @@ function MemberPage() {
           className="mt-12"
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-7">
-
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#315BFF] dark:text-[#8EA7FF]">
                 <Users size={15} />
                 PulseLoop member
               </div>
 
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mt-5">
+              <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight">
                 {member.title}
               </h1>
 
@@ -284,7 +295,7 @@ function MemberPage() {
             <a
               href={member.url}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 w-fit rounded-full bg-[#315BFF] hover:bg-[#2448D8] text-white px-6 py-3.5 text-sm font-bold shadow-lg shadow-[#315BFF]/15 transition-all hover:-translate-y-0.5"
             >
               Visit realm
@@ -318,11 +329,11 @@ function MemberPage() {
               Performance
             </span>
 
-            <h2 className="text-2xl md:text-3xl font-bold mt-2">
+            <h2 className="mt-2 text-2xl md:text-3xl font-bold">
               Network activity
             </h2>
 
-            <p className="text-sm text-[#77766C] dark:text-[#B8BECA] mt-2">
+            <p className="mt-2 text-sm text-[#77766C] dark:text-[#B8BECA]">
               Activity recorded over the last 30 days.
             </p>
           </div>
@@ -345,13 +356,16 @@ function MemberPage() {
             </div>
           ) : (
             <div className="rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-8 text-center">
-              <Activity className="mx-auto text-[#315BFF] dark:text-[#8EA7FF]" size={28} />
+              <Activity
+                className="mx-auto text-[#315BFF] dark:text-[#8EA7FF]"
+                size={28}
+              />
 
-              <p className="font-bold mt-4">
+              <p className="mt-4 font-bold">
                 Activity data unavailable
               </p>
 
-              <p className="text-sm text-[#77766C] dark:text-[#B8BECA] mt-2">
+              <p className="mt-2 text-sm text-[#77766C] dark:text-[#B8BECA]">
                 There is currently no activity information for this member.
               </p>
             </div>
@@ -362,30 +376,32 @@ function MemberPage() {
 
         {activity && (
           <section className="mt-8 rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-6 md:p-8 transition-colors duration-300">
-
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold">
                   Daily activity
                 </h2>
 
-                <p className="text-sm text-[#77766C] dark:text-[#B8BECA] mt-1">
+                <p className="mt-1 text-sm text-[#77766C] dark:text-[#B8BECA]">
                   Calls recorded each day.
                 </p>
               </div>
 
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#315BFF]/10 dark:bg-[#8EA7FF]/10">
-                <BarChart3 className="text-[#315BFF] dark:text-[#8EA7FF]" size={21} />
+                <BarChart3
+                  className="text-[#315BFF] dark:text-[#8EA7FF]"
+                  size={21}
+                />
               </div>
             </div>
 
             {dailyActivity.length > 0 ? (
               <>
-                <div className="h-44 flex items-end gap-1.5 mt-10 overflow-x-auto">
+                <div className="mt-10 flex h-44 items-end gap-1.5 overflow-x-auto">
                   {dailyActivity.map((day, index) => (
                     <div
                       key={`${day.date}-${index}`}
-                      className="group relative flex-1 min-w-[6px] h-full flex items-end"
+                      className="group relative flex h-full min-w-[6px] flex-1 items-end"
                       title={`${day.date}: ${day.calls} calls, ${day.callers} callers`}
                     >
                       <div
@@ -401,27 +417,32 @@ function MemberPage() {
                   ))}
                 </div>
 
-                <div className="flex justify-between text-xs text-[#77766C] dark:text-[#B8BECA] mt-4">
+                <div className="mt-4 flex justify-between text-xs text-[#77766C] dark:text-[#B8BECA]">
                   <span>{formatDate(dailyActivity[0].date)}</span>
                   <span>
-                    {formatDate(dailyActivity[dailyActivity.length - 1].date)}
+                    {formatDate(
+                      dailyActivity[dailyActivity.length - 1].date
+                    )}
                   </span>
                 </div>
               </>
             ) : (
-              <p className="text-sm text-[#77766C] dark:text-[#B8BECA] mt-8">
+              <p className="mt-8 text-sm text-[#77766C] dark:text-[#B8BECA]">
                 No daily activity recorded.
               </p>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-6 mt-8 pt-6 border-t border-[#e4d8c5] dark:border-white/10">
+            <div className="mt-8 flex flex-col sm:flex-row gap-6 border-t border-[#e4d8c5] dark:border-white/10 pt-6">
               <div>
                 <p className="text-xs text-[#77766C] dark:text-[#B8BECA]">
                   Last activity
                 </p>
 
-                <p className="font-semibold text-sm mt-2 flex items-center gap-2">
-                  <Clock size={15} className="text-[#315BFF] dark:text-[#8EA7FF]" />
+                <p className="mt-2 flex items-center gap-2 text-sm font-semibold">
+                  <Clock
+                    size={15}
+                    className="text-[#315BFF] dark:text-[#8EA7FF]"
+                  />
                   {formatDateTime(activity.lastCallAt)}
                 </p>
               </div>
@@ -431,7 +452,7 @@ function MemberPage() {
                   Recorded days
                 </p>
 
-                <p className="font-semibold text-sm mt-2">
+                <p className="mt-2 text-sm font-semibold">
                   {dailyActivity.length} days
                 </p>
               </div>
@@ -439,7 +460,7 @@ function MemberPage() {
           </section>
         )}
 
-        {/* Retention */}
+        {/* Retention overview */}
 
         <section className="mt-16">
           <div className="mb-7">
@@ -447,25 +468,24 @@ function MemberPage() {
               Insights
             </span>
 
-            <h2 className="text-2xl md:text-3xl font-bold mt-2">
+            <h2 className="mt-2 text-2xl md:text-3xl font-bold">
               Retention overview
             </h2>
 
-            <p className="text-sm text-[#77766C] dark:text-[#B8BECA] mt-2">
+            <p className="mt-2 text-sm text-[#77766C] dark:text-[#B8BECA]">
               Estimated network retention metrics.
             </p>
           </div>
 
           {retention ? (
             <div className="rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-6 md:p-8">
-
-              <div className="flex flex-col sm:flex-row justify-between gap-5 mb-8">
+              <div className="mb-8 flex flex-col sm:flex-row justify-between gap-5">
                 <div>
                   <p className="text-xs uppercase tracking-wider text-[#77766C] dark:text-[#B8BECA]">
                     Network
                   </p>
 
-                  <p className="font-bold mt-2">
+                  <p className="mt-2 font-bold">
                     {retention.network}
                   </p>
                 </div>
@@ -475,7 +495,7 @@ function MemberPage() {
                     Counted since
                   </p>
 
-                  <p className="font-bold mt-2">
+                  <p className="mt-2 font-bold">
                     {formatDate(retention.countedSince)}
                   </p>
                 </div>
@@ -491,7 +511,7 @@ function MemberPage() {
                       {metric.label}
                     </p>
 
-                    <h3 className="text-2xl font-bold mt-4">
+                    <h3 className="mt-4 text-2xl font-bold">
                       {metric.data.count.toLocaleString()}
                     </h3>
 
@@ -520,19 +540,22 @@ function MemberPage() {
                 ))}
               </div>
 
-              <p className="text-xs text-[#77766C] dark:text-[#B8BECA] mt-6">
+              <p className="mt-6 text-xs text-[#77766C] dark:text-[#B8BECA]">
                 Retention figures are estimates based on available network data.
               </p>
             </div>
           ) : (
             <div className="rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-8 text-center">
-              <TrendingUp className="mx-auto text-[#315BFF] dark:text-[#8EA7FF]" size={28} />
+              <TrendingUp
+                className="mx-auto text-[#315BFF] dark:text-[#8EA7FF]"
+                size={28}
+              />
 
-              <p className="font-bold mt-4">
+              <p className="mt-4 font-bold">
                 Retention data unavailable
               </p>
 
-              <p className="text-sm text-[#77766C] dark:text-[#B8BECA] mt-2">
+              <p className="mt-2 text-sm text-[#77766C] dark:text-[#B8BECA]">
                 Retention estimates are not currently available.
               </p>
             </div>
@@ -541,22 +564,26 @@ function MemberPage() {
 
         {/* Previous and next member */}
 
-        <section className="mt-16 pt-8 border-t border-[#e4d8c5] dark:border-white/10">
+        <section className="mt-16 border-t border-[#e4d8c5] dark:border-white/10 pt-8">
           <div className="flex flex-col sm:flex-row justify-between gap-4">
-
             {member.neighbours.previous ? (
               <Link
-                to={`/member?path=${encodeURIComponent(member.neighbours.previous.path)}`}
+                to={`/member?path=${encodeURIComponent(
+                  member.neighbours.previous.path
+                )}`}
                 className="flex items-center gap-4 rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-5 hover:border-[#315BFF]/40 dark:hover:border-[#8EA7FF]/40 transition-all"
               >
-                <ArrowLeft className="text-[#315BFF] dark:text-[#8EA7FF]" size={20} />
+                <ArrowLeft
+                  className="text-[#315BFF] dark:text-[#8EA7FF]"
+                  size={20}
+                />
 
                 <div>
                   <p className="text-xs text-[#77766C] dark:text-[#B8BECA]">
                     Previous member
                   </p>
 
-                  <p className="font-bold mt-1">
+                  <p className="mt-1 font-bold">
                     {member.neighbours.previous.title}
                   </p>
                 </div>
@@ -567,7 +594,9 @@ function MemberPage() {
 
             {member.neighbours.next ? (
               <Link
-                to={`/member?path=${encodeURIComponent(member.neighbours.next.path)}`}
+                to={`/member?path=${encodeURIComponent(
+                  member.neighbours.next.path
+                )}`}
                 className="flex items-center justify-between gap-4 rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-5 hover:border-[#315BFF]/40 dark:hover:border-[#8EA7FF]/40 transition-all"
               >
                 <div>
@@ -575,20 +604,21 @@ function MemberPage() {
                     Next member
                   </p>
 
-                  <p className="font-bold mt-1">
+                  <p className="mt-1 font-bold">
                     {member.neighbours.next.title}
                   </p>
                 </div>
 
-                <ArrowRight className="text-[#315BFF] dark:text-[#8EA7FF]" size={20} />
+                <ArrowRight
+                  className="text-[#315BFF] dark:text-[#8EA7FF]"
+                  size={20}
+                />
               </Link>
             ) : (
               <div />
             )}
-
           </div>
         </section>
-
       </div>
     </main>
   )
