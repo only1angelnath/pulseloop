@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  ChevronRight,
   CircleHelp,
   ExternalLink,
   Globe2,
