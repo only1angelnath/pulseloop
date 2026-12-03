@@ -54,6 +54,26 @@ interface RetentionData {
   monthlyActive: RetentionMetric
 }
 
+interface RecentVouch {
+  voter: string
+  note: string
+  at: string
+  fromMember: boolean
+}
+
+interface PulseData {
+  vouches: {
+    count: number
+    fromMembers: number
+    recent: RecentVouch[]
+  }
+  checkIn: {
+    last: string
+    count: number
+    alive: boolean
+  } | null
+}
+
 interface Member {
   path: string
   title: string
@@ -66,6 +86,7 @@ interface Member {
   }
   activity: ActivityData | null
   retention: RetentionData | null
+  pulse: PulseData | null
 }
 
 function formatDate(value: string | null | undefined) {
@@ -188,7 +209,6 @@ function MemberPage() {
   const pageClass =
     'min-h-screen bg-[#F0E3CE] dark:bg-[#111827] text-[#252B25] dark:text-white transition-colors duration-300'
 
-  // Loading state
   if (loading) {
     return (
       <main className={`${pageClass} flex items-center justify-center px-5`}>
@@ -203,7 +223,6 @@ function MemberPage() {
     )
   }
 
-  // Error state
   if (error || !member) {
     return (
       <main className={`${pageClass} flex items-center justify-center px-5`}>
@@ -238,6 +257,7 @@ function MemberPage() {
 
   const activity = member.activity
   const retention = member.retention
+  const pulse = member.pulse
 
   const dailyActivity = activity?.daily ?? []
 
@@ -320,6 +340,184 @@ function MemberPage() {
             </span>
           </div>
         </motion.section>
+
+        {/* Pulse reputation */}
+
+        <section className="mt-12">
+          <div className="mb-7">
+            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#315BFF] dark:text-[#8EA7FF]">
+              Trust & reputation
+            </span>
+
+            <h2 className="mt-2 text-2xl md:text-3xl font-bold">
+              Pulse reputation
+            </h2>
+
+            <p className="mt-2 text-sm text-[#77766C] dark:text-[#B8BECA]">
+              Community vouches and recent check-in activity.
+            </p>
+          </div>
+
+          {pulse ? (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <MetricCard
+                  label="Total vouches"
+                  value={pulse.vouches.count.toLocaleString()}
+                  description="Community endorsements"
+                  icon={ShieldCheck}
+                />
+
+                <MetricCard
+                  label="Member vouches"
+                  value={pulse.vouches.fromMembers.toLocaleString()}
+                  description="Vouches from other members"
+                  icon={Users}
+                />
+
+                <MetricCard
+                  label="Check-ins"
+                  value={pulse.checkIn?.count.toLocaleString() ?? '0'}
+                  description="Recorded check-ins"
+                  icon={Activity}
+                />
+              </div>
+
+              <div className="mt-5 rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-6 md:p-8">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h3 className="text-lg font-bold">
+                      Member status
+                    </h3>
+
+                    <p className="mt-1 text-sm text-[#77766C] dark:text-[#B8BECA]">
+                      Latest recorded Pulse check-in.
+                    </p>
+                  </div>
+
+                  <span
+                    className={`inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-xs font-bold ${
+                      pulse.checkIn?.alive
+                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                        : 'bg-[#77766C]/10 text-[#77766C] dark:text-[#B8BECA]'
+                    }`}
+                  >
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        pulse.checkIn?.alive
+                          ? 'bg-emerald-500'
+                          : 'bg-[#92928A]'
+                      }`}
+                    />
+                    {pulse.checkIn?.alive
+                      ? 'Active'
+                      : 'No active check-in'}
+                  </span>
+                </div>
+
+                <div className="mt-6 border-t border-[#e4d8c5] dark:border-white/10 pt-5">
+                  <p className="text-xs text-[#77766C] dark:text-[#B8BECA]">
+                    Last check-in
+                  </p>
+
+                  <p className="mt-2 flex items-center gap-2 text-sm font-semibold">
+                    <Clock
+                      size={15}
+                      className="text-[#315BFF] dark:text-[#8EA7FF]"
+                    />
+                    {pulse.checkIn
+                      ? formatDateTime(pulse.checkIn.last)
+                      : 'No check-in recorded'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Recent vouches */}
+
+              <div className="mt-5 rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-6 md:p-8">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h3 className="text-lg font-bold">
+                      Recent vouches
+                    </h3>
+
+                    <p className="mt-1 text-sm text-[#77766C] dark:text-[#B8BECA]">
+                      Latest endorsements from the community.
+                    </p>
+                  </div>
+
+                  <ShieldCheck
+                    size={22}
+                    className="text-[#315BFF] dark:text-[#8EA7FF]"
+                  />
+                </div>
+
+                {pulse.vouches.recent.length > 0 ? (
+                  <div className="mt-6 divide-y divide-[#e4d8c5] dark:divide-white/10">
+                    {pulse.vouches.recent.map((vouch, index) => (
+                      <div
+                        key={`${vouch.voter}-${vouch.at}-${index}`}
+                        className="py-5 first:pt-0 last:pb-0"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#315BFF]/10 dark:bg-[#8EA7FF]/10">
+                              <Users
+                                size={18}
+                                className="text-[#315BFF] dark:text-[#8EA7FF]"
+                              />
+                            </div>
+
+                            <div>
+                              <p className="text-sm font-bold">
+                                {vouch.voter}
+                              </p>
+
+                              <p className="mt-1 text-xs text-[#77766C] dark:text-[#B8BECA]">
+                                {vouch.fromMember
+                                  ? 'PulseLoop member'
+                                  : 'Community vouch'}
+                              </p>
+                            </div>
+                          </div>
+
+                          <span className="text-xs text-[#77766C] dark:text-[#B8BECA]">
+                            {formatDateTime(vouch.at)}
+                          </span>
+                        </div>
+
+                        {vouch.note && (
+                          <p className="mt-4 text-sm leading-relaxed text-[#77766C] dark:text-[#B8BECA]">
+                            {vouch.note}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-6 text-sm text-[#77766C] dark:text-[#B8BECA]">
+                    No vouches have been recorded for this member yet.
+                  </p>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-8 text-center">
+              <ShieldCheck
+                className="mx-auto text-[#315BFF] dark:text-[#8EA7FF]"
+                size={28}
+              />
+
+              <p className="mt-4 font-bold">
+                Pulse data unavailable
+              </p>
+
+              <p className="mt-2 text-sm text-[#77766C] dark:text-[#B8BECA]">
+                Vouches and check-in information are not currently available for this member.
+              </p>
+            </div>
+          )}
+        </section>
 
         {/* Network activity */}
 

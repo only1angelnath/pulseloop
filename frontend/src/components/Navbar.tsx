@@ -6,6 +6,7 @@ import logoLight from '../images/dark.png'
 import logoDark from '../images/light.png'
 import {
   ArrowUpRight,
+  LayoutDashboard,
   Menu,
   Moon,
   Sun,
@@ -42,7 +43,6 @@ function Navbar() {
     localStorage.setItem('pulseloop-theme', theme)
   }, [theme])
 
-  // Navigate to a homepage section from any route
   const goToSection = (id: string) => {
     setMenuOpen(false)
 
@@ -65,7 +65,6 @@ function Navbar() {
     }
   }
 
-  // Handle navigation back to homepage or a specific section
   useEffect(() => {
     if (location.pathname !== '/') {
       setActiveSection('')
@@ -99,7 +98,6 @@ function Navbar() {
     return () => window.clearTimeout(timeout)
   }, [location.pathname, location.hash, location.key, location.state])
 
-  // Track the active section while scrolling
   useEffect(() => {
     if (location.pathname !== '/') return
 
@@ -138,6 +136,7 @@ function Navbar() {
   const closeMenu = () => setMenuOpen(false)
   const currentLogo = theme === 'dark' ? logoDark : logoLight
   const isActive = (id: string) => activeSection === id
+  const isDashboard = location.pathname === '/dashboard'
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#e4d8c5]/70 bg-[#F0E3CE]/90 backdrop-blur-2xl transition-colors duration-300 dark:border-white/[0.07] dark:bg-[#111827]/90">
@@ -193,6 +192,20 @@ function Navbar() {
               )}
             </button>
           ))}
+
+          {/* Dashboard link */}
+          <Link
+            to="/dashboard"
+            onClick={closeMenu}
+            className={`ml-1 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-semibold transition-all duration-300 ${
+              isDashboard
+                ? 'bg-[#315BFF]/10 text-[#315BFF] dark:bg-[#8EA7FF]/10 dark:text-[#A9BCFF]'
+                : 'text-[#77766C] hover:bg-[#315BFF]/10 hover:text-[#315BFF] dark:text-[#AEB7C7] dark:hover:bg-[#8EA7FF]/10 dark:hover:text-[#A9BCFF]'
+            }`}
+          >
+            <LayoutDashboard size={15} />
+            Dashboard
+          </Link>
         </div>
 
         {/* Right actions */}
@@ -290,15 +303,23 @@ function Navbar() {
                     }`}
                   >
                     {link.label}
-                    {isActive(link.id) && (
-                      <motion.span
-                        layoutId="mobile-active-indicator"
-                        className="h-2 w-2 rounded-full bg-[#315BFF] dark:bg-[#8EA7FF]"
-                      />
-                    )}
                   </button>
                 </motion.div>
               ))}
+
+              {/* Mobile dashboard link */}
+              <Link
+                to="/dashboard"
+                onClick={closeMenu}
+                className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold transition-all duration-300 ${
+                  isDashboard
+                    ? 'bg-[#315BFF]/10 text-[#315BFF] dark:bg-[#8EA7FF]/10 dark:text-[#A9BCFF]'
+                    : 'text-[#77766C] hover:bg-white/50 hover:text-[#315BFF] dark:text-[#B8BECA] dark:hover:bg-white/5 dark:hover:text-[#A9BCFF]'
+                }`}
+              >
+                <LayoutDashboard size={17} />
+                Dashboard
+              </Link>
 
               <Link
                 to="/join"
