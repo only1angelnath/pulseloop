@@ -1,30 +1,28 @@
 
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 
 import Navbar from './components/Navbar'
 import HomePage from './pages/HomePage'
 import JoinPage from './pages/JoinPage'
+import MembersPage from './pages/MembersPage'
 import MemberPage from './pages/MemberPage'
+import DashboardPage from './pages/DashboardPage'
 
 function App() {
+  const location = useLocation()
+  const isDashboard = location.pathname === '/dashboard'
+
   return (
     <>
-      <Navbar />
+      {!isDashboard && <Navbar />}
 
       <Routes>
-        {/* Homepage */}
         <Route path="/" element={<HomePage />} />
-
-        {/* Join PulseLoop */}
         <Route path="/join" element={<JoinPage />} />
-
-        {/* Individual member profile */}
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/members" element={<MembersPage />} />
         <Route path="/member" element={<MemberPage />} />
-
-        {/* Keep compatibility with existing member links */}
         <Route path="/members/:id" element={<MemberPage />} />
-
-        {/* Unknown routes */}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>
@@ -33,7 +31,7 @@ function App() {
 
 function NotFound() {
   return (
-    <main className="min-h-screen bg-[#F0E3CE] dark:bg-[#111827] text-[#252B25] dark:text-white flex items-center justify-center px-5">
+    <main className="flex min-h-screen items-center justify-center bg-[#F0E3CE] px-5 text-[#252B25] dark:bg-[#111827] dark:text-white">
       <div className="text-center">
         <h1 className="text-5xl font-bold">404</h1>
         <p className="mt-3 text-sm text-[#77766C] dark:text-[#B8BECA]">
@@ -41,7 +39,7 @@ function NotFound() {
         </p>
         <a
           href="/"
-          className="inline-flex mt-7 rounded-full bg-[#315BFF] px-6 py-3 text-white text-sm font-bold"
+          className="mt-7 inline-flex rounded-full bg-[#315BFF] px-6 py-3 text-sm font-bold text-white"
         >
           Back home
         </a>
