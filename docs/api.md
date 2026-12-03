@@ -24,6 +24,7 @@ Members are listed in ring order. Each links to the one before and after it, and
       "title": "Alpha",
       "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha",
       "kind": "code",
+      "description": "A guestbook where visitors leave a line.",
       "activity": { "calls30d": 12, "callers30d": 4 },
       "pulse": { "vouches": 3, "alive": true }
     },
@@ -32,6 +33,7 @@ Members are listed in ring order. Each links to the one before and after it, and
       "title": "Beta",
       "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta",
       "kind": "listed",
+      "description": null,
       "activity": null
     }
   ]
@@ -39,6 +41,8 @@ Members are listed in ring order. Each links to the one before and after it, and
 ```
 
 `kind` is `code` (the realm joined itself) or `listed` (its owner added it; it shows no neighbour links). Show listed members differently.
+
+`description` is the first paragraph of the member's own page (up to 280 characters), read from the chain and cached for about a minute. It is `null` for listed members and when the page cannot be read. Show a neutral line then, never made-up text.
 
 `activity` is `null` when stats are not available. The ring map must work without it.
 

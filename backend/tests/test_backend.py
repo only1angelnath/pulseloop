@@ -68,6 +68,13 @@ def test_members_in_ring_order():
     assert body["members"][0]["activity"] is None
 
 
+def test_members_carry_their_description():
+    _, client = make(LINES)
+    found = client.get("/v1/members").json()["members"]
+    assert found[0]["description"] == "What A does."
+    assert found[1]["description"] is None
+
+
 def test_members_over_one_page():
     lines = [f"gno.land/r/test/m{i}\tM{i}\tcode\n" for i in range(120)]
     _, client = make(lines)

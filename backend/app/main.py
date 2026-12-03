@@ -126,6 +126,29 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
         except ChainError:
             return None
 
+    async def describe(request: Request, m: Member) -> str | None:
+        """First paragraph of a member's own page; None for listed realms or when unreadable."""
+        if m.kind != "code":
+            return None
+        chain, cache = request.app.state.chain, request.app.state.pulse_cache
+
+        async def load():
+            try:
+                return first_paragraph(await chain.qrender(m.path))
+            except ChainError:
+                return None
+
+        return await cache.get(("description", m.path), load)
+
+    async def descriptions(request: Request, found: list[Member]) -> dict:
+        limit = asyncio.Semaphore(8)
+
+        async def one(m: Member):
+            async with limit:
+                return await describe(request, m)
+
+        return dict(zip((m.path for m in found), await asyncio.gather(*(one(m) for m in found))))
+
     @app.get("/healthz")
     async def healthz():
         return {"ok": True}
@@ -148,12 +171,14 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
     async def members(request: Request):
         found = await members_or_502(request)
         pulses = await pulse_summaries(request, found)
+        texts = await descriptions(request, found)
         return {
             "count": len(found),
             "updatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "members": [
                 {
                     "path": m.path, "title": m.title, "url": realm_url(m.path), "kind": m.kind,
+                    "description": texts[m.path],
                     "activity": (lambda a: None if a is None else {"calls30d": a["calls30d"], "callers30d": a["callers30d"]})(
                         stats_for(request, m.path)[0]),
                     "pulse": pulses[m.path],
@@ -170,12 +195,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
         if near is None:
             raise ApiError(404, "not_member", "This realm has not joined the loop.")
         entry = next(m for m in found if m.path == path)
-        description = None
-        if entry.kind == "code":
-            try:
-                description = first_paragraph(await request.app.state.chain.qrender(path))
-            except ChainError:
-                description = None
+        description = await describe(request, entry)
         act, ret, _ = stats_for(request, path)
         return {
             "path": path,

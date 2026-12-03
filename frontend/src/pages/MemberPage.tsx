@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 
 import { api } from '../services/api'
+import { kindLabel } from '../services/realm'
 
 interface Neighbour {
   path: string
@@ -331,12 +332,7 @@ function MemberPage() {
 
           <div className="flex items-center gap-3 mt-7 flex-wrap">
             <span className="rounded-full bg-[#315BFF]/10 dark:bg-[#8EA7FF]/10 text-[#315BFF] dark:text-[#8EA7FF] px-4 py-2 text-xs font-bold">
-              {member.kind}
-            </span>
-
-            <span className="inline-flex items-center gap-2 text-xs text-[#77766C] dark:text-[#B8BECA]">
-              <ShieldCheck size={15} />
-              Realm information
+              {kindLabel(member.kind)}
             </span>
           </div>
         </motion.section>

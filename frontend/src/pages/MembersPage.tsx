@@ -16,6 +16,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { api } from '../services/api'
+import { kindLabel } from '../services/realm'
 
 interface MemberActivity {
   calls30d: number
@@ -31,6 +32,7 @@ interface Member {
   path: string
   title: string
   kind: string
+  description: string | null
   url: string
   activity: MemberActivity | null
   pulse: MemberPulse | null
@@ -416,7 +418,7 @@ function MembersPage() {
                     : 'border border-[#252B25]/10 bg-white/35 text-[#666773] hover:border-[#315BFF]/40 hover:text-[#315BFF] dark:border-white/10 dark:bg-white/[0.03] dark:text-[#B8BECA] dark:hover:text-[#8EA7FF]'
                 }`}
               >
-                {category}
+                {category === 'All' ? 'All' : kindLabel(category)}
               </button>
             ))}
           </div>
@@ -534,7 +536,7 @@ function MembersPage() {
 
                   {member.kind && (
                     <span className="max-w-[55%] truncate rounded-full bg-[#315BFF]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#315BFF] dark:text-[#8EA7FF]">
-                      {member.kind}
+                      {kindLabel(member.kind)}
                     </span>
                   )}
                 </div>
@@ -542,6 +544,13 @@ function MembersPage() {
                 <h2 className="text-lg font-extrabold tracking-tight">
                   {member.title || 'Untitled member'}
                 </h2>
+
+                <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#5F5E54] dark:text-[#B8BECA]">
+                  {member.description ||
+                    (member.kind === 'listed'
+                      ? 'Listed in the loop by its owner.'
+                      : 'No description yet.')}
+                </p>
 
                 <p className="mt-2 break-all text-xs leading-5 text-[#77766C] dark:text-[#8995A8]">
                   {member.path}

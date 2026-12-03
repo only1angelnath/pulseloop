@@ -52,7 +52,7 @@ function normalizePath(input: string): string {
     : ''
 }
 
-function buildCode(path: string, title: string): string {
+function buildCode(path: string, title: string, description: string): string {
   const parts = path.split('/')
   const owner = parts[2]
 
@@ -60,7 +60,9 @@ function buildCode(path: string, title: string): string {
     parts[parts.length - 1].replace(/[^a-z0-9_]/gi, '_') || 'app'
   ).toLowerCase()
 
-  const safeTitle = title.replace(/\\/g, '').replace(/"/g, '')
+  const clean = (s: string) => s.replace(/[\\"\r\n]+/g, ' ').trim()
+  const safeTitle = clean(title)
+  const safeDescription = clean(description)
 
   return `package ${pkg}
 
@@ -70,6 +72,7 @@ const (
     selfPath = "${path}"
     owner    = address("${owner}")
     title    = "${safeTitle}"
+    about    = "${safeDescription}"
 )
 
 // init runs once, when the realm is approved: it adds the realm to PulseLoop.
@@ -95,9 +98,10 @@ func assertOwner(cur realm) {
     }
 }
 
-// Keep your own page and add the footer at the end.
+// The first paragraph of your page is shown as your description in PulseLoop.
+// Keep your own content, and keep the footer at the end.
 func Render(_ string) string {
-    return "# " + title + ring.Footer(selfPath)
+    return "# " + title + "\\n\\n" + about + ring.Footer(selfPath)
 }
 `
 }
@@ -124,6 +128,7 @@ const mutedClass = 'text-[#5F5E54] dark:text-[#B8BECA]'
 function JoinPage() {
   const [pathInput, setPathInput] = useState('')
   const [title, setTitle] = useState('')
+  const [about, setAbout] = useState('')
   const [path, setPath] = useState('')
   const [error, setError] = useState('')
   const [status, setStatus] = useState<Status | null>(null)
@@ -193,10 +198,11 @@ function JoinPage() {
       path
         ? buildCode(
             path,
-            title.trim() || path.split('/').pop() || 'My realm'
+            title.trim() || path.split('/').pop() || 'My realm',
+            about
           )
         : '',
-    [path, title]
+    [path, title, about]
   )
 
   const copy = async () => {
@@ -334,6 +340,22 @@ function JoinPage() {
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="My App"
                 maxLength={40}
+              />
+
+              <label htmlFor="about" className={`${labelClass} mt-6`}>
+                What does your realm do?{' '}
+                <span className={`font-normal ${mutedClass}`}>
+                  (shown on your member card, up to 160 characters)
+                </span>
+              </label>
+              <textarea
+                id="about"
+                className={`${inputClass} resize-none`}
+                rows={3}
+                value={about}
+                onChange={(e) => setAbout(e.target.value)}
+                placeholder="A short sentence that tells visitors what they will find."
+                maxLength={160}
               />
 
               {error && (
