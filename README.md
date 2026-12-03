@@ -16,6 +16,7 @@ Built for the Gnome Tavern hackathon. Everything below is live on the Onyx testn
 | Ring realm | [`ring/v1`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1) |
 | Pulse realm (vouches, check-ins) | [`pulse/v1`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v1) |
 | Demo members | [Alpha](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha), [Beta](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta), [Gamma](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma) |
+| Web app | https://pulseloop-gno.vercel.app |
 | API | https://pulseloop.duckdns.org/v1/members |
 
 ```bash
