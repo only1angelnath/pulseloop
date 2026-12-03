@@ -215,11 +215,12 @@ def test_settings_read_team_and_project_realms(monkeypatch):
     monkeypatch.setenv("RING_PATH", "gno.land/r/g1x/ring")
     monkeypatch.setenv("TEAM_ADDRESSES", " g1a , g1b ,")
     monkeypatch.setenv("PROJECT_REALMS", "gno.land/r/g1x/pulse, gno.land/r/g1x/ring")
+    monkeypatch.setenv("PULSE_PATH", "")
     s = load_settings()
     assert s.team_addresses == frozenset({"g1a", "g1b"})
     assert s.project_paths() == ["gno.land/r/g1x/ring", "gno.land/r/g1x/pulse"]
-    monkeypatch.delenv("PROJECT_REALMS")
-    monkeypatch.delenv("TEAM_ADDRESSES")
+    monkeypatch.setenv("PROJECT_REALMS", "")
+    monkeypatch.setenv("TEAM_ADDRESSES", "")
     s = load_settings()
     assert s.team_addresses == frozenset() and s.project_paths() == ["gno.land/r/g1x/ring"]
 
