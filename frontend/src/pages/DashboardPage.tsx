@@ -9,7 +9,7 @@ import {
   Globe2,
   Users,
   ShieldCheck,
-  Settings,
+  
   ChevronRight,
   RefreshCw,
   AlertCircle,
@@ -20,6 +20,8 @@ import {
 
 import DashboardNavbar from '../components/DashboardNavbar'
 import { api } from '../services/api'
+import { kindLabel } from '../services/realm'
+
 
 interface MemberActivity {
   calls30d: number
@@ -209,12 +211,12 @@ function DashboardPage() {
     )
   }, [members])
 
-  const realmCount = network?.realms?.length ?? members.length
+  const realmCount = members.length
 
   const metrics = [
     {
       label: 'Registered realms',
-      value: networkLoading && membersLoading
+      value: membersLoading
         ? '—'
         : formatNumber(realmCount),
       note: 'Realms in the PulseLoop network',
@@ -268,19 +270,18 @@ function DashboardPage() {
               <div>
                 <div className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#315BFF]">
                   <span className="h-2 w-2 rounded-full bg-[#315BFF]" />
-                  Member workspace
+                  Network dashboard
                 </div>
 
                 <h1 className="max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-                  Your world,{' '}
+                  The loop,{' '}
                   <span className="text-[#315BFF]">
-                    in the loop.
+                    at a glance.
                   </span>
                 </h1>
 
                 <p className="mt-4 max-w-xl text-sm leading-7 text-[#77766C] dark:text-[#B8BECA] sm:text-base">
-                  Understand your network, explore registered realms
-                  and follow activity across the PulseLoop community.
+                  See every realm in the loop, how often they are called, and how PulseLoop is doing against the Builder Retention targets.
                 </p>
               </div>
 
@@ -423,7 +424,7 @@ function DashboardPage() {
             <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#315BFF]">
-                  Your presence
+                  Directory
                 </p>
 
                 <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">
@@ -485,7 +486,7 @@ function DashboardPage() {
                           </h3>
 
                           <p className="mt-1 text-xs text-[#77766C] dark:text-[#B8BECA]">
-                            {member.kind}
+                            {kindLabel(member.kind)}
                           </p>
                         </div>
                       </div>
@@ -504,7 +505,7 @@ function DashboardPage() {
                               : 'bg-[#999487]'
                           }`}
                         />
-                        {member.pulse?.alive ? 'Active' : 'Inactive'}
+                        {member.pulse?.alive ? 'Alive' : 'Inactive'}
                       </span>
                     </div>
 
@@ -725,18 +726,16 @@ function DashboardPage() {
 
           {/* Network retention */}
 
-          <section className="mt-16 scroll-mt-36">
+          <section id="retention" className="mt-16 scroll-mt-36">
             <div className="mb-6">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#315BFF]">
-                Network insights
+                Builder Retention
               </p>
 
-              <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">
-                Network retention
-              </h2>
+              <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">Progress towards the targets</h2>
 
               <p className="mt-2 text-sm text-[#77766C] dark:text-[#B8BECA]">
-                Available network-wide retention information.
+                Direct calls to PulseLoop's own realms. Team wallets are not counted, and on a testnet these figures are a preview.
               </p>
             </div>
 
@@ -791,7 +790,7 @@ function DashboardPage() {
                       <div className="mt-5 space-y-3">
                         <div className="flex justify-between text-xs">
                           <span className="text-[#77766C] dark:text-[#B8BECA]">
-                            3-month figure
+                            3-month target
                           </span>
 
                           <span className="font-bold">
@@ -801,7 +800,7 @@ function DashboardPage() {
 
                         <div className="flex justify-between text-xs">
                           <span className="text-[#77766C] dark:text-[#B8BECA]">
-                            6-month figure
+                            6-month target
                           </span>
 
                           <span className="font-bold">
@@ -825,83 +824,10 @@ function DashboardPage() {
                 </h3>
 
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#77766C] dark:text-[#B8BECA]">
-                  Network retention information will appear here when the
-                  network data has been fully synchronized.
+                  Retention figures are not available right now. Try refreshing in a moment.
                 </p>
               </div>
             )}
-          </section>
-
-          {/* Network */}
-
-          <section id="network" className="mt-16 scroll-mt-36">
-            <div className="mb-6">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#315BFF]">
-                Community
-              </p>
-
-              <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">
-                Your network
-              </h2>
-            </div>
-
-            <div className="flex flex-col justify-between gap-6 rounded-2xl border border-[#252B25]/10 bg-white/35 p-6 dark:border-white/10 dark:bg-white/[0.035] sm:flex-row sm:items-center sm:p-8">
-              <div className="flex items-start gap-4">
-                <div className="rounded-xl bg-[#315BFF]/10 p-3 text-[#315BFF]">
-                  <Users size={22} />
-                </div>
-
-                <div>
-                  <h3 className="text-sm font-bold">
-                    Discover the community
-                  </h3>
-
-                  <p className="mt-2 max-w-lg text-sm leading-6 text-[#77766C] dark:text-[#B8BECA]">
-                    Explore registered realms, check their activity and
-                    discover members across the PulseLoop directory.
-                  </p>
-                </div>
-              </div>
-
-              <Link
-                to="/members"
-                className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-[#315BFF]"
-              >
-                Explore members <ArrowUpRight size={17} />
-              </Link>
-            </div>
-          </section>
-
-          {/* Settings */}
-
-          <section id="settings" className="mt-16 scroll-mt-36">
-            <div className="mb-6">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#315BFF]">
-                Personal
-              </p>
-
-              <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">
-                Account settings
-              </h2>
-            </div>
-
-            <div className="rounded-2xl border border-[#252B25]/10 bg-white/35 p-6 dark:border-white/10 dark:bg-white/[0.035]">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-sm font-bold">
-                    Account information
-                  </h3>
-
-                  <p className="mt-2 text-sm text-[#77766C] dark:text-[#B8BECA]">
-                    Personal account information and preferences will
-                    appear here when authentication and account-profile
-                    endpoints are available.
-                  </p>
-                </div>
-
-                <Settings size={21} className="shrink-0 text-[#315BFF]" />
-              </div>
-            </div>
           </section>
 
           {/* Footer */}

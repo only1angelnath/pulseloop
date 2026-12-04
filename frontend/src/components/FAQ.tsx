@@ -13,43 +13,43 @@ const faqs = [
     category: 'Getting started',
     question: 'What exactly is PulseLoop?',
     answer:
-      'PulseLoop is a network discovery and activity platform designed to help you explore connections, understand network relationships, and see how your network evolves over time.',
+      'PulseLoop is a webring for Gno realms. Realms join one shared loop, and every member page links to the member before it and the member after it. Anyone can vouch for a member, and a member can check in to show it is still alive.',
   },
   {
     category: 'Membership',
-    question: 'Who can become a member?',
+    question: 'Who can join?',
     answer:
-      'Anyone interested in discovering meaningful connections and understanding their network can become part of PulseLoop. Join the network and follow the membership process to get started.',
+      'Any Gno realm. You add a few lines of code to your realm, and it joins the loop by itself once it is approved on the chain. If your realm is already deployed and cannot change, its owner can still list it by calling Add on the ring.',
   },
   {
     category: 'Membership',
     question: 'How do I join PulseLoop?',
     answer:
-      'Select the Join the Loop button and follow the membership steps. Once your membership is set up, you can start exploring the network.',
+      'Open the Join page, enter your realm path, and copy the code it gives you into your realm. Deploy the realm and the page shows when it is in the loop. It currently runs on the Onyx testnet.',
   },
   {
     category: 'Features',
-    question: 'How does network activity tracking work?',
+    question: 'What do vouches and check-ins mean?',
     answer:
-      'PulseLoop helps you explore activity across your network through clear activity metrics and visual insights, making it easier to understand engagement and changes over time.',
+      'A vouch is a short public note from any wallet saying a realm is worth visiting. A check-in is the owner saying the realm is still running, and a realm that checked in during the last 30 days shows as alive. A vouch is a community signal, not proof of trust, because anyone can create a wallet.',
   },
   {
     category: 'Features',
-    question: 'Can I discover other members?',
+    question: 'What does the activity tracking count?',
     answer:
-      'Yes. You can explore member profiles and discover connections across the network. Available profile information helps you understand who is part of the PulseLoop community.',
+      'It counts transactions that call a member realm directly, and the distinct addresses that made them. It does not count page visits, because a visit is not a transaction. The deployer and the PulseLoop team wallets are never counted, and the figures are estimates.',
   },
   {
     category: 'Privacy',
     question: 'Is my information private?',
     answer:
-      'PulseLoop is designed to make network information easier to understand. Only information made available through the platform should be treated as visible to other members. Review the platform privacy policy for the full details.',
+      'Everything PulseLoop shows is already public on the blockchain: realm paths, vouches, check-ins and calls. There are no accounts and nothing to sign up for. The only thing this site stores in your browser is your light or dark theme choice.',
   },
   {
     category: 'Getting started',
-    question: 'Do I need technical knowledge to use PulseLoop?',
+    question: 'Do I need technical knowledge?',
     answer:
-      'No. PulseLoop is designed to make network discovery and activity insights accessible through a straightforward interface.',
+      'Yes, a little. You need a Gno realm, a wallet with a small amount of test coins from the faucet, and you paste a few lines of Go-like code. The Join page generates the code for you.',
   },
 ]
 
@@ -97,8 +97,7 @@ function FAQ() {
           </div>
 
           <p className="max-w-sm text-sm leading-7 text-[#77766C] dark:text-[#AEB7C7] md:pb-2 md:text-[15px]">
-            A few things you might want to know before becoming part of the
-            PulseLoop network.
+            A few things worth knowing before you add your realm to the loop.
           </p>
         </motion.div>
 
@@ -119,12 +118,11 @@ function FAQ() {
               </p>
 
               <h3 className="max-w-sm text-2xl font-semibold leading-tight tracking-[-0.04em] text-[#252B25] dark:text-white sm:text-3xl">
-                Your next connection could start with a question.
+                Not sure yet? Start with a question.
               </h3>
 
               <p className="mt-5 max-w-sm text-sm leading-7 text-[#77766C] dark:text-[#AEB7C7]">
-                Explore the network, understand how it works, and take your
-                first step into PulseLoop.
+                See how the loop works, check your realm path, and join when you are ready.
               </p>
             </div>
 
@@ -149,18 +147,20 @@ function FAQ() {
                 </span>
 
                 <p className="text-xl font-semibold tracking-tight">
-                  Still curious?
+                  Want to see the code?
                 </p>
 
                 <p className="mt-2 max-w-xs text-sm leading-6 text-white/75">
-                  We're always happy to help you understand PulseLoop better.
+                  PulseLoop is open source. Read it, run it, or open an issue.
                 </p>
 
                 <a
-                  href="mailto:hello@pulseloop.com"
+                  href="https://github.com/only1angelnath/pulseloop"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="mt-7 inline-flex items-center gap-2 text-sm font-bold transition-all duration-300 hover:gap-3"
                 >
-                  Get in touch
+                  Open the repository
                   <ArrowUpRight size={17} />
                 </a>
               </div>
@@ -290,7 +290,7 @@ function FAQ() {
           className="mt-16 flex flex-col gap-3 border-t border-[#D8CBB6] pt-6 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-xs text-[#928B7F] dark:text-[#71809A]">
-            Built around better connections.
+            Built on Gno.land.
           </p>
 
           <a

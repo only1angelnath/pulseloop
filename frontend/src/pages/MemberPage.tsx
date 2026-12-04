@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import {
   Link,
-  useParams,
+  
   useSearchParams,
 } from 'react-router-dom'
 import { motion } from 'motion/react'
@@ -11,7 +11,7 @@ import {
   ArrowRight,
   Activity,
   Users,
-  TrendingUp,
+  
   ShieldCheck,
   LoaderCircle,
   AlertCircle,
@@ -158,10 +158,9 @@ function MetricCard({
 
 function MemberPage() {
   const [searchParams] = useSearchParams()
-  const params = useParams()
+  
 
-  // Supports /member?path=... and /members/:id
-  const path = searchParams.get('path') || params.id || ''
+    const path = searchParams.get('path') || ''
 
   const [member, setMember] = useState<Member | null>(null)
   const [loading, setLoading] = useState(true)
@@ -257,7 +256,7 @@ function MemberPage() {
   }
 
   const activity = member.activity
-  const retention = member.retention
+  
   const pulse = member.pulse
 
   const dailyActivity = activity?.daily ?? []
@@ -267,14 +266,6 @@ function MemberPage() {
     1
   )
 
-  const retentionMetrics = retention
-    ? [
-        { label: 'Users', data: retention.users },
-        { label: 'Transactions', data: retention.transactions },
-        { label: 'Monthly active', data: retention.monthlyActive },
-      ]
-    : []
-
   return (
     <main className={pageClass}>
       <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10 py-10 md:py-14">
@@ -282,11 +273,11 @@ function MemberPage() {
         {/* Back navigation */}
 
         <Link
-          to="/"
+          to="/members"
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#77766C] dark:text-[#B8BECA] hover:text-[#315BFF] dark:hover:text-[#8EA7FF] transition-colors"
         >
           <ArrowLeft size={17} />
-          Back home
+          Back to members
         </Link>
 
         {/* Member header */}
@@ -653,108 +644,6 @@ function MemberPage() {
             </div>
           </section>
         )}
-
-        {/* Retention overview */}
-
-        <section className="mt-16">
-          <div className="mb-7">
-            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#315BFF] dark:text-[#8EA7FF]">
-              Insights
-            </span>
-
-            <h2 className="mt-2 text-2xl md:text-3xl font-bold">
-              Retention overview
-            </h2>
-
-            <p className="mt-2 text-sm text-[#77766C] dark:text-[#B8BECA]">
-              Estimated network retention metrics.
-            </p>
-          </div>
-
-          {retention ? (
-            <div className="rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-6 md:p-8">
-              <div className="mb-8 flex flex-col sm:flex-row justify-between gap-5">
-                <div>
-                  <p className="text-xs uppercase tracking-wider text-[#77766C] dark:text-[#B8BECA]">
-                    Network
-                  </p>
-
-                  <p className="mt-2 font-bold">
-                    {retention.network}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-xs uppercase tracking-wider text-[#77766C] dark:text-[#B8BECA]">
-                    Counted since
-                  </p>
-
-                  <p className="mt-2 font-bold">
-                    {formatDate(retention.countedSince)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-3 gap-4">
-                {retentionMetrics.map((metric) => (
-                  <div
-                    key={metric.label}
-                    className="rounded-xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-5"
-                  >
-                    <p className="text-sm text-[#77766C] dark:text-[#B8BECA]">
-                      {metric.label}
-                    </p>
-
-                    <h3 className="mt-4 text-2xl font-bold">
-                      {metric.data.count.toLocaleString()}
-                    </h3>
-
-                    <div className="mt-5 space-y-3">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-[#77766C] dark:text-[#B8BECA]">
-                          3 months
-                        </span>
-
-                        <span className="font-bold">
-                          {metric.data.month3.toLocaleString()}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between text-xs">
-                        <span className="text-[#77766C] dark:text-[#B8BECA]">
-                          6 months
-                        </span>
-
-                        <span className="font-bold">
-                          {metric.data.month6.toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <p className="mt-6 text-xs text-[#77766C] dark:text-[#B8BECA]">
-                Retention figures are estimates based on available network data.
-              </p>
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-8 text-center">
-              <TrendingUp
-                className="mx-auto text-[#315BFF] dark:text-[#8EA7FF]"
-                size={28}
-              />
-
-              <p className="mt-4 font-bold">
-                Retention data unavailable
-              </p>
-
-              <p className="mt-2 text-sm text-[#77766C] dark:text-[#B8BECA]">
-                Retention estimates are not currently available.
-              </p>
-            </div>
-          )}
-        </section>
 
         {/* Previous and next member */}
 

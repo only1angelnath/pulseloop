@@ -1,48 +1,86 @@
 
 import { motion } from 'motion/react'
-import How1 from '../images/how1.png'
-import How2 from '../images/how2.png'
-import How3 from '../images/how3.png'
+import { Link } from 'react-router-dom'
 import {
-  Search,
+  Code2,
   Network,
-  Activity,
+  HeartPulse,
   ArrowUpRight,
   ArrowRight,
 } from 'lucide-react'
 
+const codePanel = {
+  code: `import "gno.land/r/.../ring/v1"
+
+func init(cur realm) {
+    ring.Join(cross(cur), "My App")
+}`,
+  alive: `// anyone can vouch
+pulse.Vouch(path, "worth a visit")
+
+// the owner checks in
+pulse.CheckIn(path)`,
+}
+
 const steps = [
   {
     number: '01',
-    title: 'Discover',
+    title: 'Add the code',
     description:
-      'Explore the PulseLoop network, find interesting members, and discover people and communities that match your interests.',
-    detail: 'Find your place in the network',
-    icon: Search,
-    image: How1,
-    imageAlt: 'Discover members across the PulseLoop network',
+      'Copy a few lines into your Gno realm. They add your realm to the ring when it is approved on the chain.',
+    detail: 'The Join page writes it for you',
+    icon: Code2,
+    visual: 'code',
   },
   {
     number: '02',
-    title: 'Connect',
+    title: 'Join the loop',
     description:
-      'Build meaningful relationships, connect with other members, and become part of a growing network of people.',
-    detail: 'Turn discovery into relationships',
+      'Your realm is listed by itself. Its page now links to the member before it and the member after it, so visitors can move around the loop.',
+    detail: 'Check your status on the Join page',
     icon: Network,
-    image: How2,
-    imageAlt: 'People connected through the PulseLoop network',
+    visual: 'ring',
   },
   {
     number: '03',
-    title: 'Track',
+    title: 'Show you are alive',
     description:
-      'Follow network activity, understand interactions, and see how your connections and community grow over time.',
-    detail: 'See how your network evolves',
-    icon: Activity,
-    image: How3,
-    imageAlt: 'PulseLoop network activity and growth analytics',
+      'Anyone can vouch for your realm, and you check in to show it is still running. Both appear on your member page.',
+    detail: 'See them on every member page',
+    icon: HeartPulse,
+    visual: 'alive',
   },
-]
+] as const
+
+function StepVisual({ kind }: { kind: (typeof steps)[number]['visual'] }) {
+  if (kind === 'ring') {
+    return (
+      <div
+        role="img"
+        aria-label="A realm linked to its previous and next member"
+        className="flex h-full w-full flex-col items-center justify-center gap-6 rounded-2xl border border-[#DCCFB9] bg-white/50 p-6 dark:border-white/10 dark:bg-white/[0.04]"
+      >
+        <div className="flex w-full items-center justify-center gap-2 text-xs font-semibold sm:gap-3 sm:text-sm">
+          <span className="rounded-xl border border-[#DCCFB9] px-3 py-2 dark:border-white/15">Gamma</span>
+          <ArrowRight size={16} className="text-[#315BFF] dark:text-[#8EA7FF]" />
+          <span className="rounded-xl bg-[#315BFF] px-4 py-3 text-white">Your realm</span>
+          <ArrowRight size={16} className="text-[#315BFF] dark:text-[#8EA7FF]" />
+          <span className="rounded-xl border border-[#DCCFB9] px-3 py-2 dark:border-white/15">Beta</span>
+        </div>
+        <p className="text-xs text-[#666773] dark:text-[#B8BECA]">previous · you · next</p>
+      </div>
+    )
+  }
+
+  return (
+    <pre
+      aria-label={kind === 'code' ? 'Join code example' : 'Vouch and check-in example'}
+      className="flex h-full w-full items-center overflow-x-auto rounded-2xl bg-[#17201A] font-mono p-6 text-xs leading-6 text-[#E7F0E4] sm:text-sm sm:leading-7"
+    >
+      <code>{codePanel[kind]}</code>
+    </pre>
+  )
+}
 
 function HowItWorks() {
   return (
@@ -68,15 +106,14 @@ function HowItWorks() {
           </div>
 
           <h2 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-            A simpler way to
+            Three steps to get
             <span className="block text-[#315BFF]">
-              grow your network.
+              into the loop.
             </span>
           </h2>
 
           <p className="mt-6 max-w-lg text-base leading-7 text-[#666773] dark:text-[#B8BECA] sm:text-lg">
-            Getting started with PulseLoop is simple. Discover people,
-            build meaningful connections, and follow your network as it grows.
+            Add a few lines to your realm, let it be approved, and the loop does the rest.
           </p>
         </motion.div>
 
@@ -97,17 +134,11 @@ function HowItWorks() {
                   reversed ? 'lg:[&>div:first-child]:order-2' : ''
                 }`}
               >
-                {/* Image */}
+                {/* Visual */}
                 <div className="relative">
-                  <div className="relative aspect-[5/4] overflow-hidden rounded-2xl">
-                    <img
-                      src={step.image}
-                      alt={step.imageAlt}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                    />
+                  <div className="relative aspect-[5/4]">
+                    <StepVisual kind={step.visual} />
                   </div>
-
                   <span className="absolute -bottom-4 -right-3 text-7xl font-semibold tracking-tighter text-[#315BFF]/10 dark:text-[#8EA7FF]/10 sm:text-8xl">
                     {step.number}
                   </span>
@@ -154,16 +185,16 @@ function HowItWorks() {
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
             <div>
               <p className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                Your network starts here.
+                Your realm is next.
               </p>
 
               <p className="mt-2 text-sm text-[#666773] dark:text-[#B8BECA]">
-                Discover what is possible with PulseLoop.
+                It takes a few lines of code.
               </p>
             </div>
 
-            <a
-              href="/join"
+            <Link
+              to="/join"
               className="group inline-flex w-fit items-center gap-3 rounded-full bg-[#315BFF] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#2448D8]"
             >
               Join the loop
@@ -172,7 +203,7 @@ function HowItWorks() {
                 size={17}
                 className="transition-transform group-hover:translate-x-1"
               />
-            </a>
+            </Link>
           </div>
         </motion.div>
 

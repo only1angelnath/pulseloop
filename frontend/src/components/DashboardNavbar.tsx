@@ -8,7 +8,7 @@ import {
   Globe2,
   LayoutDashboard,
   Moon,
-  Settings,
+  
   Sun,
   Users,
 } from 'lucide-react'
@@ -18,10 +18,10 @@ import logoDark from '../images/light.png'
 
 const dashboardLinks = [
   { label: 'Overview', id: 'overview', icon: LayoutDashboard },
-  { label: 'My Realm', id: 'realm', icon: Globe2 },
+  { label: 'Realms', id: 'realm', icon: Globe2 },
   { label: 'Activity', id: 'activity', icon: Activity },
-  { label: 'Network', id: 'network', icon: Users },
-  { label: 'Settings', id: 'settings', icon: Settings },
+  { label: 'Retention', id: 'retention', icon: Users },
+  
 ]
 
 type Theme = 'light' | 'dark'
@@ -115,7 +115,7 @@ function DashboardNavbar() {
 
         <div className="flex items-center gap-3">
           <span className="hidden text-xs font-semibold text-[#77766C] dark:text-[#B8BECA] sm:block">
-            Member workspace
+            Network dashboard
           </span>
 
           <button

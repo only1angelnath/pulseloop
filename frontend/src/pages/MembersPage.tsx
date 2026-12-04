@@ -175,13 +175,12 @@ function MembersPage() {
           <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-6xl">
-                Discover your
-                <span className="text-[#315BFF]"> network.</span>
+                Explore the
+                <span className="text-[#315BFF]"> loop.</span>
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-7 text-[#666773] dark:text-[#B8BECA] sm:text-lg">
-                Explore connected realms, discover interesting members,
-                and see how the PulseLoop network is growing.
+                Every realm in the loop, how active it is, and who has vouched for it.
               </p>
             </div>
 
@@ -248,7 +247,7 @@ function MembersPage() {
                 {loading ? '—' : formatNumber(aliveMembers)}
               </p>
               <p className="mt-1 text-xs text-[#77766C] dark:text-[#8995A8]">
-                Active members
+                Alive members
               </p>
             </div>
 
@@ -362,10 +361,9 @@ function MembersPage() {
           <div className="mb-12 flex items-start gap-3 rounded-2xl border border-[#315BFF]/15 bg-[#315BFF]/5 p-5">
             <Activity size={19} className="mt-0.5 shrink-0 text-[#315BFF]" />
             <div>
-              <p className="text-sm font-bold">Network statistics are syncing</p>
+              <p className="text-sm font-bold">Retention figures are unavailable</p>
               <p className="mt-1 text-xs leading-5 text-[#77766C] dark:text-[#B8BECA]">
-                Overall growth metrics will appear after the backend finishes
-                scanning all project realms.
+                Retention figures are not available right now. Try refreshing in a moment.
               </p>
             </div>
           </div>

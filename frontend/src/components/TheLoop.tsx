@@ -13,23 +13,23 @@ import {
 const stages = [
   {
     number: '01',
-    title: 'Connect',
+    title: 'Join',
     description:
-      'Discover people, projects and communities that bring new opportunities within reach.',
+      'Add a few lines to your realm. When it is approved, it joins the loop by itself.',
     icon: Users,
   },
   {
     number: '02',
-    title: 'Interact',
+    title: 'Link',
     description:
-      'Build relationships through meaningful interactions and shared network activity.',
+      'Your page shows links to the previous and next member, so visitors can move around the loop.',
     icon: GitBranch,
   },
   {
     number: '03',
-    title: 'Evolve',
+    title: 'Prove',
     description:
-      'Watch connections grow and understand how activity shapes the wider network.',
+      'Anyone can vouch for your realm and you can check in, so everyone can see it is alive.',
     icon: Activity,
   },
 ]
@@ -84,10 +84,7 @@ function TheLoop() {
             className="lg:col-span-5 lg:pb-2"
           >
             <p className="max-w-md text-base leading-8 text-[#666773] dark:text-[#B8BECA]">
-              A network is more than a collection of individuals.
-              It is a living system of relationships, interactions
-              and activity. PulseLoop brings that bigger picture
-              into focus.
+              A webring links sites so visitors can move from one to the next. PulseLoop does it for Gno realms, and adds proof that each one is alive.
             </p>
           </motion.div>
         </div>
@@ -117,11 +114,11 @@ function TheLoop() {
 
               <div className="absolute left-8 top-8 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#77766C] dark:text-[#8995A8]">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[#315BFF] dark:bg-[#8EA7FF]" />
-                Network activity
+                The ring
               </div>
 
               <div className="absolute bottom-8 left-8 text-[10px] font-medium uppercase tracking-[0.16em] text-[#77766C] dark:text-[#8995A8]">
-                PULSELOOP / NETWORK 001
+                PULSELOOP / RING
               </div>
 
               {/* Network graphic */}
@@ -243,20 +240,18 @@ function TheLoop() {
             {/* Feature content */}
             <div className="flex flex-col justify-center p-8 sm:p-12 lg:p-14">
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#315BFF] dark:text-[#8EA7FF]">
-                A connected ecosystem
+                How it connects
               </span>
 
               <h3 className="mt-6 max-w-md text-3xl font-semibold leading-[1.15] tracking-tight sm:text-4xl">
-                The value isn't just in the connection.
+                Every member links to its neighbours.
                 <span className="text-[#315BFF] dark:text-[#8EA7FF]">
-                  {' '}It's in what happens next.
+                  {' '}Visitors keep moving.
                 </span>
               </h3>
 
               <p className="mt-6 max-w-md text-sm leading-8 text-[#666773] dark:text-[#B8BECA]">
-                Every relationship adds context. Every interaction
-                creates movement. Together, they form a network
-                that becomes more meaningful as it grows.
+                Each member page shows a link to the realm before it and the realm after it. Vouches and check-ins from the community show which realms are worth visiting.
               </p>
 
               <div className="mt-10 border-t border-[#315BFF]/15 pt-6 dark:border-white/10">
@@ -267,10 +262,10 @@ function TheLoop() {
 
                   <div>
                     <p className="text-sm font-semibold">
-                      A network in motion
+                      A loop in motion
                     </p>
                     <p className="mt-1 text-xs text-[#77766C] dark:text-[#8995A8]">
-                      Connections. Activity. Growth.
+                      Join. Link. Prove.
                     </p>
                   </div>
                 </div>
@@ -288,13 +283,12 @@ function TheLoop() {
               </span>
 
               <h3 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-                Three stages. One network.
+                Three steps. One loop.
               </h3>
             </div>
 
             <p className="max-w-sm text-sm leading-7 text-[#666773] dark:text-[#B8BECA]">
-              A continuous cycle of discovery, interaction and
-              meaningful growth.
+              From adding the code to being counted as alive.
             </p>
           </div>
 
@@ -354,10 +348,10 @@ function TheLoop() {
         >
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#315BFF] dark:text-[#8EA7FF]">
-              The bigger picture
+              Next
             </p>
             <p className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
-              See how everything comes together.
+              See how joining works.
             </p>
           </div>
 

@@ -42,8 +42,7 @@ function HomePage() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="mt-7 max-w-lg text-base leading-8 text-[#666773] transition-colors sm:text-lg dark:text-[#B8BECA]"
           >
-            Connect your Gno realm with others. Discover new neighbours,
-            share activity, and grow together through one connected loop.
+            Join one shared loop of Gno realms. Every member links to its two neighbours so visitors keep moving, and vouches and check-ins show which realms are alive.
           </motion.p>
 
           <motion.div

@@ -22,7 +22,7 @@ function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/members" element={<MembersPage />} />
         <Route path="/member" element={<MemberPage />} />
-        <Route path="/members/:id" element={<MemberPage />} />
+        
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

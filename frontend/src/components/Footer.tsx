@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import {
   ArrowUpRight,
   Code2,
-  Mail,
+  
   Globe,
   MoveUpRight,
 } from 'lucide-react'
@@ -23,6 +23,7 @@ const footerLinks = {
   platform: [
     { label: 'Explore Members', href: '/members' },
     { label: 'Join the Loop', href: '/join' },
+    { label: 'Dashboard', href: '/dashboard' },
   ],
 }
 
@@ -116,16 +117,17 @@ function Footer() {
             </Link>
 
             <p className="max-w-xs text-sm leading-7 text-[#77766C] dark:text-[#AEB7C7]">
-              Discover your network. Understand your connections.
-              Grow through meaningful relationships.
+              A webring for Gno realms. Join the loop, share visitors, show you're alive.
             </p>
 
             <a
-              href="mailto:hello@pulseloop.com"
+              href="https://github.com/only1angelnath/pulseloop"
+              target="_blank"
+              rel="noopener noreferrer"
               className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#252B25] transition-colors hover:text-[#315BFF] dark:text-white dark:hover:text-[#A9BCFF]"
             >
-              <Mail size={16} />
-              Get in touch
+              <Code2 size={16} />
+              View the source
               <ArrowUpRight size={14} />
             </a>
           </motion.div>
@@ -194,20 +196,12 @@ function Footer() {
             </h3>
 
             <p className="mb-5 max-w-[220px] text-sm leading-6 text-[#77766C] dark:text-[#AEB7C7]">
-              Follow along as we make networks more meaningful.
+              Open source, and live on the Onyx testnet.
             </p>
 
             <div className="flex items-center gap-3">
               <a
-                href="mailto:hello@pulseloop.com"
-                aria-label="Email PulseLoop"
-                className={socialLinkClass}
-              >
-                <Mail size={17} />
-              </a>
-
-              <a
-                href="https://github.com"
+                href="https://github.com/only1angelnath/pulseloop"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub"
@@ -217,10 +211,10 @@ function Footer() {
               </a>
 
               <a
-                href="https://linkedin.com"
+                href="https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="LinkedIn"
+                aria-label="PulseLoop ring on gnoweb"
                 className={socialLinkClass}
               >
                 <Globe size={17} />
@@ -237,7 +231,7 @@ function Footer() {
 
           <div className="flex items-center gap-6">
             <span className="text-xs text-[#928B7F] dark:text-[#71809A]">
-              Built for better connections.
+              Built on Gno.land.
             </span>
 
             <Link
