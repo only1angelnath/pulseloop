@@ -15,6 +15,7 @@ Built for the Gnome Tavern hackathon. Everything below is live on the Onyx testn
 |---|---|
 | Ring realm | [`ring/v1`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1) |
 | Pulse realm (vouches, check-ins) | [`pulse/v1`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v1) |
+| Guestbook (a real member anyone can sign) | [`guestbook/v1`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1) |
 | Demo members | [Alpha](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha), [Beta](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta), [Gamma](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma) |
 | Web app | https://pulseloop-gno.vercel.app |
 | API | https://pulseloop.duckdns.org/v1/members |
@@ -40,6 +41,10 @@ Member realms --Join--> Ring realm (chain)  <--reads-- Pulse realm (chain)
     You cannot vouch for your own realm. Vouching again replaces your note. `Unvouch(path)` takes it back.
   - `CheckIn(path)`: the owner of a member realm says it is alive. Once every 20 hours. A realm that
     checked in during the last 30 days is "alive".
+- **Guestbook** (`realm/guestbook`): a public wall and a member of the ring. `Sign(message)` leaves a
+  line of up to 120 bytes from any account. Each address keeps its latest 5 lines and the book keeps the
+  latest 100. Only the owner can delete a line, to deal with spam. A signature costs about 0.105 GNOT on
+  Onyx, most of it a refundable storage deposit.
 - **Backend** (`backend/`): reads the chain and the Onyx indexer, counts calls to each realm, and
   serves the API.
 - **Web app** (`frontend/`): the ring map, a page per member, and the join steps.
@@ -155,6 +160,7 @@ git clone https://github.com/only1angelnath/pulseloop.git
 cd pulseloop/realm
 (cd ring && gno test .)
 (cd pulse && gno test .)
+(cd guestbook && gno test .)
 (cd demo/v1/gamma && gno test .)
 
 cd ../backend

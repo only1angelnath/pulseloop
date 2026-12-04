@@ -20,6 +20,8 @@ Member realms --Join--> Ring realm (Onyx)
   - `Render(page)`: members 50 per page.
   - Cap: 200 members. Locally, with 200 members a join used about 18M gas and a leave 23M.
 - `realm/demo/v1/{alpha,beta,gamma}`: example members, all joining in `init`.
+- `realm/guestbook` (v1): the first real member. It joins in `init`. `Sign(message)` is open to any user account, keeps the
+  latest 5 lines per address and the latest 100 overall; `Delete(id)`, `JoinLoop` and `LeaveLoop` are owner only.
 - `realm/pulse` (v1): a separate realm that imports the ring. Only direct calls from user accounts count towards our retention, so this is where people act.
   - `Vouch(path, note)`: any wallet, for a ring member that is not their own. Vouching again replaces the note. `Unvouch(path)` takes it back. Limits: 25 vouches per address, 300 per member, notes up to 80 bytes.
   - `CheckIn(path)`: the owner of a member realm, once every 20 hours. A member that checked in during the last 30 days is "alive".

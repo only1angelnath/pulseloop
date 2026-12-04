@@ -15,6 +15,7 @@
 | Beta | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta` |
 | Gamma | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma` |
 | Pulse (vouches, check-ins) | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v1` (deployed 2026-12-02, 18.9M gas) |
+| Guestbook (member, public Sign) | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1` (deployed 2026-12-04) |
 
 ## Pre-deploy check
 ```bash
