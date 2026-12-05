@@ -4,6 +4,8 @@ export const NAMESPACE = 'gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pu
 export const RING_IMPORT = `${NAMESPACE}/ring/v1`
 export const PULSE_PATH = `${NAMESPACE}/pulse/v1`
 export const GNOWEB = 'https://onyx.testnets.gno.land'
+export const GUESTBOOK_PATH = `${NAMESPACE}/guestbook/v1`
+export const FAUCET_URL = 'https://faucet.gno.land'
 
 const short = (path: string) => path.replace(/^gno\.land\/r\//, '')
 
@@ -14,6 +16,11 @@ export function realmLink(path: string): string {
 // Opens the gnoweb form for one function of the pulse realm, with the realm path filled in.
 export function helpLink(func: 'Vouch' | 'CheckIn', path: string): string {
   return `${GNOWEB}/r/${short(PULSE_PATH)}$help&func=${func}&path=${encodeURIComponent(path)}`
+}
+
+// Opens the gnoweb form for Sign on the guestbook realm.
+export function signLink(): string {
+  return `${GNOWEB}/r/${short(GUESTBOOK_PATH)}$help&func=Sign`
 }
 
 export function kindLabel(kind: string | null | undefined): string {

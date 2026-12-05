@@ -21,7 +21,7 @@ import {
 } from 'lucide-react'
 
 import { api } from '../services/api'
-import { kindLabel } from '../services/realm'
+import { FAUCET_URL, GUESTBOOK_PATH, helpLink, kindLabel, signLink } from '../services/realm'
 
 interface Neighbour {
   path: string
@@ -504,6 +504,74 @@ function MemberPage() {
               </p>
             </div>
           )}
+        </section>
+
+        {/* Take part */}
+
+        <section className="mt-12">
+          <div className="rounded-2xl border border-[#e4d8c5] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-6 md:p-8">
+            <h2 className="text-xl font-bold">Take part</h2>
+
+            <p className="mt-2 text-sm leading-6 text-[#77766C] dark:text-[#B8BECA]">
+              These buttons open the realm's form on gnoweb, where you sign with your
+              own wallet. Everything runs on the Onyx testnet.
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href={helpLink('Vouch', member.path)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#315BFF] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#2448D8]"
+              >
+                Vouch for this realm
+                <ExternalLink size={15} />
+              </a>
+
+              <a
+                href={helpLink('CheckIn', member.path)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-[#315BFF] px-6 py-3 text-sm font-bold text-[#315BFF] transition dark:border-[#8EA7FF] dark:text-[#8EA7FF]"
+              >
+                Check in (owner)
+                <ExternalLink size={15} />
+              </a>
+
+              {member.path === GUESTBOOK_PATH && (
+                <a
+                  href={signLink()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#315BFF] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#2448D8]"
+                >
+                  Sign the guestbook
+                  <ExternalLink size={15} />
+                </a>
+              )}
+            </div>
+
+            <p className="mt-5 text-xs leading-5 text-[#77766C] dark:text-[#B8BECA]">
+              Any wallet can vouch, but not for its own realm. Only the owner can check in.
+              Each action costs a small amount of testnet GNOT, most of it a refundable
+              storage deposit: about 0.15 for a first vouch, 0.07 for a check-in and 0.1
+              for a signature.
+            </p>
+
+            <p className="mt-3 text-xs leading-5 text-[#77766C] dark:text-[#B8BECA]">
+              Need testnet GNOT? Get some from{' '}
+              <a
+                href={FAUCET_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline"
+              >
+                faucet.gno.land
+              </a>{' '}
+              and choose Onyx. The faucet limits requests per address, so if one is
+              rejected, wait out the cooldown.
+            </p>
+          </div>
         </section>
 
         {/* Network activity */}

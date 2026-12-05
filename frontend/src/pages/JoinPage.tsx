@@ -297,6 +297,19 @@ function JoinPage() {
               by calling <code>Add</code> on the ring from your
               account.
             </p>
+
+            <p className="mt-4 break-words text-xs leading-6 text-white/85">
+              You need a little testnet GNOT to deploy. Get some at{' '}
+              <a
+                href="https://faucet.gno.land"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline"
+              >
+                faucet.gno.land
+              </a>{' '}
+              and choose Onyx.
+            </p>
           </aside>
 
           {/* Main content */}
