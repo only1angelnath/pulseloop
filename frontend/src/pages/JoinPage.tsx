@@ -15,10 +15,10 @@ import {
 } from 'lucide-react'
 
 import { api } from '../services/api'
+import ListWithWallet from '../components/ListWithWallet'
 
 const NAMESPACE = 'gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop'
 const RING_IMPORT = `${NAMESPACE}/ring/v1`
-const PULSE_PATH = `${NAMESPACE}/pulse/v1`
 const GNOWEB = 'https://onyx.testnets.gno.land'
 
 type Deploy = 'absent' | 'inert' | 'live'
@@ -108,10 +108,6 @@ func Render(_ string) string {
 
 function realmLink(path: string): string {
   return `${GNOWEB}/r/${path.replace(/^gno\.land\/r\//, '')}`
-}
-
-function helpLink(func_: string, path: string): string {
-  return `${GNOWEB}/r/${PULSE_PATH.replace(/^gno\.land\/r\//, '')}$help&func=${func_}&path=${encodeURIComponent(path)}`
 }
 
 const cardClass =
@@ -417,6 +413,15 @@ function JoinPage() {
               </motion.div>
             )}
 
+            {/* List an already deployed realm from the wallet */}
+            {path && !done && (
+              <ListWithWallet
+                path={path}
+                title={title}
+                onDone={() => void check(path, true)}
+              />
+            )}
+
             {/* Generated code */}
             {path && !done && (
               <motion.div
@@ -510,15 +515,6 @@ function StatusPanel({
           </Link>
 
           <a
-            href={helpLink('CheckIn', path)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#315BFF] px-5 py-3 text-center text-sm font-bold text-[#315BFF] dark:border-[#8EA7FF] dark:text-[#8EA7FF]"
-          >
-            Check in <ExternalLink size={14} />
-          </a>
-
-          <a
             href={realmLink(path)}
             target="_blank"
             rel="noreferrer"
@@ -529,9 +525,9 @@ function StatusPanel({
         </div>
 
         <p className={`mt-4 text-xs leading-5 ${mutedClass}`}>
-          Checking in shows your realm is alive. You can do it
-          once every 20 hours, and only from the wallet that
-          owns the realm.
+          Next, connect your wallet on your member page and check
+          in to show your realm is alive. You can do it once every
+          20 hours, and only from the wallet that owns the realm.
         </p>
       </div>
     )

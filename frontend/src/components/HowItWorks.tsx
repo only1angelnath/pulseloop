@@ -9,18 +9,12 @@ import {
   ArrowRight,
 } from 'lucide-react'
 
-const codePanel = {
-  code: `import "gno.land/r/.../ring/v1"
-
-func init(cur realm) {
-    ring.Join(cross(cur), "My App")
-}`,
-  alive: `// anyone can vouch
-pulse.Vouch(path, "worth a visit")
-
-// the owner checks in
-pulse.CheckIn(path)`,
-}
+import joinLight from '../images/step-join-light.webp'
+import joinDark from '../images/step-join-dark.webp'
+import loopLight from '../images/step-loop-light.webp'
+import loopDark from '../images/step-loop-dark.webp'
+import pulseLight from '../images/step-pulse-light.webp'
+import pulseDark from '../images/step-pulse-dark.webp'
 
 const steps = [
   {
@@ -45,40 +39,54 @@ const steps = [
     number: '03',
     title: 'Show you are alive',
     description:
-      'Anyone can vouch for your realm, and you check in to show it is still running. Both appear on your member page.',
+      'Connect Adena on any member page to vouch for a realm, or check in as its owner. Both show on the member page, with no command line needed.',
     detail: 'See them on every member page',
     icon: HeartPulse,
     visual: 'alive',
   },
 ] as const
 
+const shots = {
+  code: {
+    light: joinLight,
+    dark: joinDark,
+    url: 'pulseloop-gno.vercel.app/join',
+    alt: 'The Join page showing the generated code for a realm',
+  },
+  ring: {
+    light: loopLight,
+    dark: loopDark,
+    url: 'pulseloop-gno.vercel.app/members',
+    alt: 'The Members page listing the realms in the loop',
+  },
+  alive: {
+    light: pulseLight,
+    dark: pulseDark,
+    url: 'pulseloop-gno.vercel.app/member',
+    alt: 'A member page showing vouches and the latest check-in',
+  },
+} as const
+
 function StepVisual({ kind }: { kind: (typeof steps)[number]['visual'] }) {
-  if (kind === 'ring') {
-    return (
-      <div
-        role="img"
-        aria-label="A realm linked to its previous and next member"
-        className="flex h-full w-full flex-col items-center justify-center gap-6 rounded-2xl border border-[#DCCFB9] bg-white/50 p-6 dark:border-white/10 dark:bg-white/[0.04]"
-      >
-        <div className="flex w-full items-center justify-center gap-2 text-xs font-semibold sm:gap-3 sm:text-sm">
-          <span className="rounded-xl border border-[#DCCFB9] px-3 py-2 dark:border-white/15">Gamma</span>
-          <ArrowRight size={16} className="text-[#315BFF] dark:text-[#8EA7FF]" />
-          <span className="rounded-xl bg-[#315BFF] px-4 py-3 text-white">Your realm</span>
-          <ArrowRight size={16} className="text-[#315BFF] dark:text-[#8EA7FF]" />
-          <span className="rounded-xl border border-[#DCCFB9] px-3 py-2 dark:border-white/15">Beta</span>
-        </div>
-        <p className="text-xs text-[#666773] dark:text-[#B8BECA]">previous · you · next</p>
-      </div>
-    )
-  }
+  const shot = shots[kind]
 
   return (
-    <pre
-      aria-label={kind === 'code' ? 'Join code example' : 'Vouch and check-in example'}
-      className="flex h-full w-full items-center overflow-x-auto rounded-2xl bg-[#17201A] font-mono p-6 text-xs leading-6 text-[#E7F0E4] sm:text-sm sm:leading-7"
-    >
-      <code>{codePanel[kind]}</code>
-    </pre>
+    <figure className="overflow-hidden rounded-2xl border border-[#DCCFB9] bg-white shadow-[0_24px_70px_rgba(37,43,37,0.10)] dark:border-white/10 dark:bg-[#0B1220] dark:shadow-none">
+      <div className="flex items-center gap-2 border-b border-[#DCCFB9] bg-[#EFE4D0] px-4 py-2.5 dark:border-white/10 dark:bg-[#161F31]">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#E26D5C]" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#E5B84B]" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#5DB36B]" />
+        <span className="ml-3 truncate rounded-full bg-white/70 px-3 py-1 text-[11px] text-[#5F5E54] dark:bg-white/[0.06] dark:text-[#B8BECA]">
+          {shot.url}
+        </span>
+      </div>
+      <div className="dark:hidden">
+        <img src={shot.light} alt={shot.alt} loading="lazy" decoding="async" className="h-auto w-full" />
+      </div>
+      <div className="hidden dark:block">
+        <img src={shot.dark} alt="" aria-hidden="true" loading="lazy" decoding="async" className="h-auto w-full" />
+      </div>
+    </figure>
   )
 }
 
@@ -136,7 +144,7 @@ function HowItWorks() {
               >
                 {/* Visual */}
                 <div className="relative">
-                  <div className="relative aspect-[5/4]">
+                  <div className="relative">
                     <StepVisual kind={step.visual} />
                   </div>
                   <span className="absolute -bottom-4 -right-3 text-7xl font-semibold tracking-tighter text-[#315BFF]/10 dark:text-[#8EA7FF]/10 sm:text-8xl">

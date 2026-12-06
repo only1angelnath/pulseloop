@@ -525,7 +525,7 @@ function MembersPage() {
                   duration: 0.35,
                   delay: Math.min(index * 0.05, 0.3),
                 }}
-                className="group flex min-h-[300px] flex-col rounded-2xl border border-[#252B25]/10 bg-white/45 p-5 transition duration-300 hover:-translate-y-1 hover:border-[#315BFF]/40 hover:bg-white/75 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.07] sm:p-6"
+                className="group relative flex min-h-[300px] cursor-pointer flex-col rounded-2xl border border-[#252B25]/10 bg-white/45 p-5 transition duration-300 hover:-translate-y-1 hover:border-[#315BFF]/40 hover:bg-white/75 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.07] sm:p-6"
               >
                 <div className="mb-5 flex items-start justify-between">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#315BFF]/10 text-[#315BFF] transition group-hover:bg-[#315BFF] group-hover:text-white">
@@ -621,7 +621,7 @@ function MembersPage() {
                 <div className="mt-auto flex items-center justify-end border-t border-[#252B25]/10 pt-4 dark:border-white/10">
                   <Link
                     to={`/member?path=${encodeURIComponent(member.path)}`}
-                    className="inline-flex items-center gap-2 text-xs font-extrabold text-[#315BFF] transition group-hover:gap-3 dark:text-[#8EA7FF]"
+                    className="inline-flex items-center gap-2 text-xs font-extrabold text-[#315BFF] transition after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:gap-3 dark:text-[#8EA7FF]"
                   >
                     View profile
                     <ArrowUpRight size={15} />
