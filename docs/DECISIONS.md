@@ -24,5 +24,11 @@
 | Dec 2 | Pulse realm `pulse/v1` deployed on Onyx; backend reads it by query and caches it | Realm is the source of truth; no extra storage on our side |
 | Dec 2 | Mainnet package checks go through gpas (gpas.gno.land); mainnet indexer is https://indexer.gno.land/graphql/query | Told by the organisers; the indexer answer was tested |
 | Dec 4 | Add `guestbook/v1`, a real member with an open `Sign`, and count it in `PROJECT_REALMS` | The ring held only identical demos, and a direct call to a realm of ours is what counts for retention |
+| Dec 5 | Vouch, check in, sign and list from the site with the Adena wallet, with no redirect to gnoweb | An extra layer must solve a problem. Tested with real Adena on Dec 7 |
+| Dec 5 | We never fund anyone's wallet; the site shows the faucet link when a balance is low | Team-funded wallets are excluded and manipulating usage disqualifies |
+| Dec 7 | Every test wallet we control goes in `TEAM_ADDRESSES` before it calls our realms, even if faucet funded | The safe side |
+| Dec 7 | Planned: `pulse/v2` with check-in once per UTC day instead of 20 hours | v1 cannot change; a calendar day is easier to explain and matches a daily reminder. Deadline Dec 14 |
+| Dec 7 | Planned: Telegram only reminders (bot @pulseloop_tgbot), daily at 09:00 Lagos while due | Simplest channel that reaches people. Web push dropped |
+| Dec 7 | Adena is desktop only; mobile is future work | Adena is not live on mobile |
 
 Add: date, decision, reason. Do not delete old rows; add a new one that replaces them.

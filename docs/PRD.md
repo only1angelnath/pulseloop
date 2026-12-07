@@ -25,12 +25,12 @@ These are our working assumptions. We have not yet interviewed builders to confi
 | R1 | Only a realm can add itself to the ring | Done |
 | R2 | Members link to previous and next neighbour inside their own page | Done |
 | R3 | A member can leave | Done: `Leave` in the ring, `LeaveLoop` in every demo and the README code |
-| R4 | Ring map of all members | To do |
-| R5 | Member page | To do |
-| R6 | Join instructions and progress | To do |
-| R7 | 30-day calls and unique callers per member | To do |
-| R8 | SVG badge | To do |
-| R9 | Retention tracker: users, transactions and monthly actives against the targets | To do |
+| R4 | Ring map of all members | Done as a card grid on /members; a drawn ring map is open |
+| R5 | Member page | Done |
+| R6 | Join instructions and progress | Done |
+| R7 | 30-day calls and unique callers per member | Done |
+| R8 | SVG badge | Endpoint done; snippet not yet on the member page |
+| R9 | Retention tracker: users, transactions and monthly actives against the targets | In the API and on /members; per member progress not yet on the member page |
 
 ## Rules
 - The ring must work when stats are unavailable.

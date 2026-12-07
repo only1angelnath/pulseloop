@@ -5,7 +5,7 @@ Member realms --Join--> Ring realm (Onyx)
       ^                      |
       +---- Footer() --------+
                              |
-   Indexer / RPC ------> Backend (FastAPI + SQLite) ------> Frontend (Next.js)
+   Indexer / RPC ------> Backend (FastAPI + SQLite) ------> Frontend (React + Vite)
                              |
                              +--> badge.svg
 ```
@@ -44,9 +44,10 @@ every member would have to redeploy to move to it. The ring is frozen for recrui
   `countedSince`, not only the last 30 days, and excludes the realm's deployer and our team's wallets.
 - **Pulse reader:** reads vouches and check-ins from the pulse realm with the same query calls, cached about a minute. If it fails, `pulse` is `null` and the rest still works.
 - **Store:** SQLite.
-- **Frontend:** Next.js. Reads only the API.
+- **Frontend:** React and Vite. Reads the API. People act on chain from the site through the Adena wallet (`services/wallet.ts`, `ActionPanel`): vouch, unvouch, check in, sign the guestbook, and `ring.Add` for an already deployed realm. Adena is desktop only for now.
+- **Planned:** `pulse/v2` (check in once per UTC day) and a Telegram reminder bot in the backend (see DECISIONS.md, Dec 7). The backend is read only today; the bot adds one small table and one POST endpoint.
 
-## Hosting (planned, free tiers)
+## Hosting (free tiers, live)
 | Part | Where | Watch out for |
 |---|---|---|
 | Frontend | Vercel Hobby | Non-commercial use only |

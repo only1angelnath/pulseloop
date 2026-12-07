@@ -103,6 +103,8 @@ Deploy your realm and wait until it is approved. It joins by itself; there is no
 
 ## Vouch and check in
 
+On the web app, connect the Adena wallet (desktop browser) on any member page, then vouch, check in or sign the guestbook there. Adena is not on mobile yet. The command line below does the same thing.
+
 ```bash
 export NS=gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop
 export REMOTE=https://rpc.onyx.testnets.gno.land:443

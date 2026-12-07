@@ -14,7 +14,7 @@ Technical 40%, user appeal 20%, creativity 20%, docs and demo 20%.
 - [x] Live testnet deployment link
 - [x] Public repo
 - [x] Genuine Gno realm or package
-- [ ] README (draft exists)
+- [x] README
 - [ ] Demo video
 - [ ] Short description
 

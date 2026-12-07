@@ -31,3 +31,11 @@ A first self-review of `ring.gno` on 2026-12-01. Not an independent security aud
 - Rate limiting, and CORS limited to our site.
 - No secrets in the repo. The backend holds no wallet key.
 - Retention numbers can be inflated with extra wallets. Show them as estimates, never as eligibility.
+
+## Pulse realm, guestbook and wallet (added 2026-12-07)
+- Vouching is open to any wallet, so it is a community signal, not proof. Limits: 25 given per address, 300 per member, notes 80 bytes.
+- The guestbook has an owner-only `Delete`, and sanitises lines when rendering.
+- The site calls realms from the visitor's own Adena wallet. It holds no keys and never funds wallets.
+- Deployed realms cannot change. `pulse/v1` keeps its 20 hour check-in gap; `pulse/v2` is planned.
+- Planned Telegram bot: the backend will store an address and a chat id, and send reminders. Anyone can request a link for any address, but the reminder goes only to the chat that opened the link. State this on the site. Needs rate limiting and CORS for the new POST endpoint.
+- Not done: rate limiting, SQLite backups.

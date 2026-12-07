@@ -2,6 +2,31 @@
 
 Update at the end of every session. Newest state at the top.
 
+## Current state (2026-12-07)
+
+**Live on Onyx**
+- Realms: `ring/v1`, `pulse/v1`, `guestbook/v1` (a real member) and demos Alpha, Beta, Gamma. Paths are in DEPLOYMENT.md.
+- Backend: https://pulseloop.duckdns.org (Oracle VM, Caddy, systemd). Frontend: https://pulseloop-gno.vercel.app.
+- The site acts through the Adena wallet: vouch, take back a vouch, check in, sign the guestbook, and list an already deployed realm. No redirect to gnoweb. Tested with real Adena on Dec 7. Adena is desktop only for now.
+- Member cards are clickable, the home page uses real screenshots, and the member page reloads quietly after an action.
+- Backend: 44 tests pass (Python 3.14). Last commit before this doc pass: c9a778d.
+
+**Decided, not built**
+- `pulse/v2`: check in once per UTC day (v1 uses a 20 hour gap and cannot change). Must be deployed by Dec 14, the last contract deploy date. Keep `pulse/v1` in `PROJECT_REALMS` so its calls still count.
+- Telegram reminders only, bot @pulseloop_tgbot. One message a day at 09:00 Lagos while a check-in is due, stopped by checking in or `/stop`. The token goes only in the server `.env`. Needs a small write table and a POST endpoint in the backend, and a note in AUDIT.md.
+- Owner panel on the site: your realms, a countdown, one click check-in, a `?checkin=` link, and check in several realms in one approval (untested with real Adena).
+
+**Open**
+1. Add the Dec 7 test wallet (a faucet funded wallet we control, address held by Nathaniel) to `TEAM_ADDRESSES` on the server `.env`, then restart `pulseloop`. Not done yet: the command was run on the laptop by mistake.
+2. The SSH key for the VM was on the old PC. Restore it or add a new public key before any server work.
+3. Install check: `gno` and `gnokey` were installed on the new PC with `go install ...@v1.8.0` (`gno version` prints `develop`). Run `cd realm/pulse && gno test .` to confirm.
+4. Not shown on the member page yet: per member retention progress (estimate, testnet preview) and the badge snippet. Labels "estimate" and "preview" are missing on /members.
+5. Show guestbook lines on the site (the backend does not read them). Leave, rejoin and unlist from the site. Deploy from the Join page with Adena (untested). A drawn ring map. `npm run lint` still has known errors.
+6. Licence for the public repo, favicon and share image, DoraHacks short description, demo video (record by about Dec 15), real outside members (outreach), mainnet path rewrite script (after Dec 21).
+
+**Working on a new PC**
+`git clone`, `npm install` in `frontend`, `python3 -m venv .venv` at the repo root, `pip install -r backend/requirements.txt`, then a local `backend/.env` from `.env.example` with `COLLECT=0`. Run the dump script from CLAUDE.md and share it with HANDOFF.md at the start of a session.
+
 ## 2026-12-01
 
 **Working**

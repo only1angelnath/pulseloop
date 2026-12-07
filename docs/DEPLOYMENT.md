@@ -54,7 +54,7 @@ gnokey maketx call -pkgpath $NS/ring/v1 -func Remove -args THE_REALM_PATH -gas-f
 A call that adds a member cost about 0.11 GNOT (gas fee plus storage deposit). The ring v1 deploy used 19M gas. The v0 ring and demos are deployed but unused.
 
 ## Backend and frontend
-Not deployed yet. Run locally with `backend/README.md`. The backend needs a writable folder for
+Both are deployed (below). To run locally, see `backend/README.md`. The backend needs a writable folder for
 `pulseloop.db` and keeps running a background collection loop.
 
 
@@ -100,3 +100,11 @@ Oracle may reclaim an Always Free VM that is idle for 7 days (CPU 95th percentil
 
       gnokey maketx call -pkgpath "$NS/pulse/v1" -func Vouch -args "$NS/demo/v1/alpha" -args "a note" -gas-fee 10000ugnot -gas-wanted 10000000 -max-deposit 1000000ugnot -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 tester
       gnokey query vm/qeval -data "$NS/pulse/v1.VouchCount(\"$NS/demo/v1/alpha\")" -remote https://rpc.onyx.testnets.gno.land:443
+
+## Frontend and local setup
+
+- Frontend: Vercel, https://pulseloop-gno.vercel.app. Set `VITE_API_BASE_URL=https://pulseloop.duckdns.org` in the Vercel project. `frontend/vercel.json` rewrites every path to the app.
+- New machine: `git clone`, `npm install` in `frontend`, `python3 -m venv .venv`, `pip install -r backend/requirements.txt`, then a local `backend/.env` with `COLLECT=0` and the live Onyx realm paths. `gno` and `gnokey` install with `go install github.com/gnolang/gno/gnovm/cmd/gno@v1.8.0` (and `.../gno.land/cmd/gnokey@v1.8.0`); they are only needed to test or deploy realms.
+- Server access needs the VM SSH key. If it is lost, add a new public key to `~/.ssh/authorized_keys` on the VM from a machine that still has access.
+- `PULSE_CACHE_SECONDS=10` is recommended on the server so a new vouch shows quickly.
+- Planned: a Telegram bot token will live only in the server `.env`, never in git.
