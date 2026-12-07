@@ -180,10 +180,14 @@ function MemberPage() {
         return
       }
 
+      // A reload after an action keeps the page on screen; only a new path shows the loading state.
+      const isReload = loadedPath.current === path
       try {
-        setLoading(true)
+        if (!isReload) {
+          setLoading(true)
+          setMember(null)
+        }
         setError('')
-        setMember(null)
 
         const response = await api.get<Member>(
           `/v1/member?path=${encodeURIComponent(path)}`,
@@ -193,7 +197,7 @@ function MemberPage() {
         setMember(response.data)
         loadedPath.current = path
       } catch {
-        if (!controller.signal.aborted) {
+        if (!controller.signal.aborted && !isReload) {
           setError(
             'Unable to load member details. Please try again.'
           )
