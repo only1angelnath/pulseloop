@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { api } from '../services/api'
 import { kindLabel } from '../services/realm'
+import OwnerPanel from '../components/OwnerPanel'
 
 interface MemberActivity {
   calls30d: number
@@ -200,6 +201,8 @@ function MembersPage() {
             </div>
           </div>
         </motion.section>
+
+        <OwnerPanel />
 
         {/* Network overview */}
         <section className="mb-12">

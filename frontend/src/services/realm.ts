@@ -6,6 +6,8 @@ export const PULSE_PATH = `${NAMESPACE}/pulse/v1`
 export const GNOWEB = 'https://onyx.testnets.gno.land'
 export const GUESTBOOK_PATH = `${NAMESPACE}/guestbook/v1`
 export const FAUCET_URL = 'https://faucet.gno.land'
+// How long an owner waits between check-ins. pulse/v1 uses 20 hours; change this when pulse/v2 goes live.
+export const CHECKIN_GAP_HOURS = 20
 
 const short = (path: string) => path.replace(/^gno\.land\/r\//, '')
 

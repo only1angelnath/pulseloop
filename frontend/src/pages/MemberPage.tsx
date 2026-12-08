@@ -22,6 +22,7 @@ import {
 
 import { api } from '../services/api'
 import ActionPanel from '../components/ActionPanel'
+import OwnerPanel from '../components/OwnerPanel'
 import { kindLabel } from '../services/realm'
 
 interface Neighbour {
@@ -513,6 +514,8 @@ function MemberPage() {
             </div>
           )}
         </section>
+
+        <OwnerPanel onChanged={() => setReloadKey((k) => k + 1)} />
 
         {/* Take part */}
         <ActionPanel

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Check, Copy, LoaderCircle, TriangleAlert, Wallet } from 'lucide-react'
 
 import { FAUCET_URL, GUESTBOOK_PATH, PULSE_PATH } from '../services/realm'
@@ -34,6 +35,17 @@ function ActionPanel({ path, title, vouchers = [], onChanged }: Props) {
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [copied, setCopied] = useState(false)
   const timers = useRef<number[]>([])
+  const [params] = useSearchParams()
+  const focusCheckIn = params.get('checkin') === '1'
+
+  // A reminder link (?checkin=1) scrolls to the check-in block.
+  useEffect(() => {
+    if (!focusCheckIn) return
+    const t = window.setTimeout(() => {
+      document.getElementById('checkin-block')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 600)
+    return () => window.clearTimeout(t)
+  }, [focusCheckIn])
 
   useEffect(() => {
     const pending = timers.current
@@ -206,7 +218,12 @@ function ActionPanel({ path, title, vouchers = [], onChanged }: Props) {
         </div>
 
         {/* Check in */}
-        <div className="mt-6 border-t border-[#e4d8c5] pt-6 dark:border-white/10">
+        <div
+          id="checkin-block"
+          className={`mt-6 border-t border-[#e4d8c5] pt-6 dark:border-white/10 ${
+            focusCheckIn ? 'rounded-xl ring-2 ring-[#315BFF]/40 ring-offset-8 ring-offset-transparent' : ''
+          }`}
+        >
           <h3 className="text-base font-bold">Check in</h3>
           <p className={`mt-1 text-sm leading-6 ${muted}`}>
             The owner shows this realm is still running. Once every 20 hours, about 0.07 GNOT.
