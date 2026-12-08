@@ -226,7 +226,7 @@ function ActionPanel({ path, title, vouchers = [], onChanged }: Props) {
         >
           <h3 className="text-base font-bold">Check in</h3>
           <p className={`mt-1 text-sm leading-6 ${muted}`}>
-            The owner shows this realm is still running. Once every 20 hours, about 0.07 GNOT.
+            The owner shows this realm is still running. Once per UTC day, about 0.07 GNOT.
           </p>
           <div className="mt-4">
             <button

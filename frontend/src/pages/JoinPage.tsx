@@ -526,8 +526,8 @@ function StatusPanel({
 
         <p className={`mt-4 text-xs leading-5 ${mutedClass}`}>
           Next, connect your wallet on your member page and check
-          in to show your realm is alive. You can do it once every
-          20 hours, and only from the wallet that owns the realm.
+          in to show your realm is alive. You can do it once per UTC
+          day, and only from the wallet that owns the realm.
         </p>
       </div>
     )

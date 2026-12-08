@@ -3,14 +3,12 @@ import { Link } from 'react-router-dom'
 import { Check, Clock, LoaderCircle, TriangleAlert } from 'lucide-react'
 
 import { api } from '../services/api'
-import { CHECKIN_GAP_HOURS, PULSE_PATH } from '../services/realm'
+import { nextCheckInAt, PULSE_PATH } from '../services/realm'
 import { explain, useWallet } from '../services/wallet'
 
 type Row = { path: string; title: string; last: string | null }
 type Outcome = { ok: boolean; text: string }
 type Props = { onChanged?: () => void }
-
-const GAP_MS = CHECKIN_GAP_HOURS * 60 * 60 * 1000
 
 const primary =
   'inline-flex items-center justify-center gap-2 rounded-full bg-[#315BFF] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#2448D8] disabled:cursor-not-allowed disabled:opacity-50'
@@ -103,12 +101,12 @@ function OwnerPanel({ onChanged }: Props) {
         <h2 className="text-xl font-bold">Your realms</h2>
         <p className="mt-2 text-sm leading-6 text-[#77766C] dark:text-[#B8BECA]">
           Realms in the loop under your address. Check in to show each one is still running. You can check in
-          once every {CHECKIN_GAP_HOURS} hours.
+          once per UTC day; a new day starts at 00:00 UTC.
         </p>
 
         <ul className="mt-5 divide-y divide-[#e4d8c5] dark:divide-white/10">
           {mine.map((row) => {
-            const dueAt = row.last ? Date.parse(row.last) + GAP_MS : 0
+            const dueAt = row.last ? nextCheckInAt(Date.parse(row.last)) : 0
             const remaining = dueAt - now
             const due = remaining <= 0
             const note = notes[row.path]
