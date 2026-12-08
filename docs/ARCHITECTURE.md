@@ -22,10 +22,10 @@ Member realms --Join--> Ring realm (Onyx)
 - `realm/demo/v1/{alpha,beta,gamma}`: example members, all joining in `init`.
 - `realm/guestbook` (v1): the first real member. It joins in `init`. `Sign(message)` is open to any user account, keeps the
   latest 5 lines per address and the latest 100 overall; `Delete(id)`, `JoinLoop` and `LeaveLoop` are owner only.
-- `realm/pulse` (v1): a separate realm that imports the ring. Only direct calls from user accounts count towards our retention, so this is where people act.
+- `realm/pulse_v2` (v2, live; `realm/pulse` is v1, still deployed): a separate realm that imports the ring. Only direct calls from user accounts count towards our retention, so this is where people act.
   - `Vouch(path, note)`: any wallet, for a ring member that is not their own. Vouching again replaces the note. `Unvouch(path)` takes it back. Limits: 25 vouches per address, 300 per member, notes up to 80 bytes.
-  - `CheckIn(path)`: the owner of a member realm, once every 20 hours. A member that checked in during the last 30 days is "alive".
-  - Reading: `VouchCount`, `VouchList(path, offset, limit)`, `LastCheckIn(path)`, `Alive(path)`, `Render`.
+  - `CheckIn(path)`: the owner of a member realm, once per UTC calendar day (v1: once every 20 hours). A member that checked in during the last 30 days is "alive".
+  - Reading: `VouchCount`, `VouchList(path, offset, limit)`, `LastCheckIn(path)`, `Alive(path)`, `Render`. Vouches are stored per member realm path; there are no reads keyed by address.
   - Open vouching can be farmed with many wallets, so it is a community signal. The backend also reports how many vouches come from owners of ring members.
 - The first ring, `ring/v0`, and its demos are still deployed but unused.
 
@@ -45,7 +45,7 @@ every member would have to redeploy to move to it. The ring is frozen for recrui
 - **Pulse reader:** reads vouches and check-ins from the pulse realm with the same query calls, cached about a minute. If it fails, `pulse` is `null` and the rest still works.
 - **Store:** SQLite.
 - **Frontend:** React and Vite. Reads the API. People act on chain from the site through the Adena wallet (`services/wallet.ts`, `ActionPanel`): vouch, unvouch, check in, sign the guestbook, and `ring.Add` for an already deployed realm. Adena is desktop only for now.
-- **Planned:** `pulse/v2` (check in once per UTC day) and a Telegram reminder bot in the backend (see DECISIONS.md, Dec 7). The backend is read only today; the bot adds one small table and one POST endpoint.
+- **Planned:** a Telegram reminder bot in the backend (see DECISIONS.md, Dec 7). The backend is read only today; the bot adds one small table and one POST endpoint. `pulse/v2` (check in once per UTC day) is built and live.
 
 ## Hosting (free tiers, live)
 | Part | Where | Watch out for |

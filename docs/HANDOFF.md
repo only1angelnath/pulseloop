@@ -64,3 +64,20 @@ Update at the end of every session. Newest state at the top.
 - 2026-12-07: Site now acts through the Adena wallet, with no gnoweb redirects. Member pages have a Take part card (Vouch, Check in, Sign the guestbook, Take back my vouch). Join page has List it from your wallet (ring.Add). Whole member cards are clickable. Home How it works uses real screenshots. Tested with real Adena: vouch and guestbook Sign both work. Fixed a reload bug: after an action the member page no longer blanks and keeps its message.
 - 2026-12-07 setup on a new PC: git clone, `npm install` in frontend, `python3 -m venv .venv` at repo root, `pip install -r backend/requirements.txt`, 44 backend tests pass on Python 3.14. Local backend/.env uses COLLECT=0 and the live Onyx realms (the real .env is on the Oracle VM). gno and gnokey are not installed on this PC; they are only needed to test or deploy realms.
 - Next: DoraHacks short description, demo video script (record by about Dec 15), outreach to real members, licence for the repo, favicon and share preview image, show guestbook lines on the site (backend does not read them yet), mainnet plan after Dec 21.
+
+## 2026-12-08, evening (supersedes the Dec 8 list above where it conflicts)
+
+**Done**
+- `pulse/v2` (`realm/pulse_v2`): check in once per UTC day, otherwise identical to v1, with two new tests. `gno test` passes. Deployed on Onyx (height 1712509, 20,781,252 gas of the 25M set) and live within minutes. Committed as 53ece4a.
+- Server: `PULSE_PATH` is `pulse/v2`, `PROJECT_REALMS` is `guestbook/v1,pulse/v1` so v1 still counts. The earlier `.env` is backed up on the VM as `~/.env.backup-2026-12-08`. Backend restarted at 13:20 UTC and `systemctl daemon-reload` run (the unit file was unchanged; only the copy loaded in systemd was old). `/v1/network` lists four realms.
+- Site: `realm.ts` points at v2 and `nextCheckInAt()` replaces `CHECKIN_GAP_HOURS`; the owner panel counts down to the next 00:00 UTC; texts in `ActionPanel` and `JoinPage` updated. Build and lint on touched files pass. The live bundle contains only `pulse/v2`.
+- Tested with real Adena (faucet wallet, in `TEAM_ADDRESSES`): listed `test1` with `ring.Add` and checked in once on v2 at 2026-12-08T13:32:02Z. The panel showed "Next check-in in 10h 28m"; the chain and the API agree (count 1, alive).
+- First outside member: Assay, listed by its owner (8 calls, 2 callers). Its builder asked on Discord for vouch reads by address. Replied on Discord with the reads that exist (keyed by realm path) and a question about which read they need.
+- Docs pass: README, ARCHITECTURE, AUDIT, DECISIONS, DEPLOYMENT, SCOPE and IMPLEMENTATION_PLAN updated for v2; README has a new section on reading PulseLoop from another realm.
+
+**Open, in order**
+1. After 00:00 UTC on Dec 9 (01:00 Lagos): the `test1` card should show "Due now" and a second check-in on v2 should succeed (count 2). Then remove `test1` with the ring admin `Remove` call from the `pulseloop` key. Export `NS` first; an empty `NS` gives "invalid package path".
+2. Wait for the Assay builder to say which vouch read they need. A helper realm only if it blocks them, before Dec 14, and written in SCOPE.md first (it is listed there as possible).
+3. The README says the pulse reads are untested from another realm. Test it (a small realm importing `pulse/v2`) and update the README.
+4. Telegram bot @pulseloop_tgbot: token only in the server `.env`; daily reminder at 09:00 Lagos while a check-in is due; `/stop` removes the link. Needs a small write table, a POST endpoint, an AUDIT note, rate limiting and CORS.
+5. Then: retention progress and badge snippet on the member page, estimate and preview labels, guestbook lines on the site, leave, rejoin and unlist from the site, a drawn ring map, lint errors, licence, favicon and share image, DoraHacks description, demo video (record by Dec 15), more outside members, mainnet script after Dec 21.

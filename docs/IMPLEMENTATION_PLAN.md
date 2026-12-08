@@ -8,7 +8,7 @@ Deadline: **18 Dec 2026, 02:00 Lagos** (01:00 UTC). Aim to submit on 17 Dec.
 | 8 Dec | Ring with tests on Onyx | Nathaniel | Done 1 Dec; changes still open below |
 | 8 Dec | Final ring version frozen | Both | Done 1 Dec: ring/v1 |
 | 11 Dec | Join flow and ring map; start recruiting | John, backend support | Join flow and members page done; drawn ring map and recruiting open |
-| 14 Dec | Member stats and retention tracker; **last contract deploy** | Nathaniel | Stats and tracker done; `pulse/v2` is the last deploy and is open |
+| 14 Dec | Member stats and retention tracker; **last contract deploy** | Nathaniel | Stats and tracker done; `pulse/v2` deployed 8 Dec (a helper realm for address vouch reads is possible, not decided) |
 | 17 Dec | README, video, submit | Both | To do |
 
 ## Ring decisions (made 1 Dec, in ring/v1)

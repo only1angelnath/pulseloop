@@ -30,5 +30,8 @@
 | Dec 7 | Planned: `pulse/v2` with check-in once per UTC day instead of 20 hours | v1 cannot change; a calendar day is easier to explain and matches a daily reminder. Deadline Dec 14 |
 | Dec 7 | Planned: Telegram only reminders (bot @pulseloop_tgbot), daily at 09:00 Lagos while due | Simplest channel that reaches people. Web push dropped |
 | Dec 7 | Adena is desktop only; mobile is future work | Adena is not live on mobile |
+| Dec 8 | `pulse/v2` deployed (check in once per UTC day); replaces the Dec 7 planned row. The site and the backend `PULSE_PATH` use v2, and `pulse/v1` stays in `PROJECT_REALMS` | v1 cannot change. Calls to v1 still count for retention. Vouches and check-ins in v1 do not carry over, so v2 starts empty |
+| Dec 8 | No change to `pulse/v2` for address based vouch reads; a helper realm only if the outside builder says it blocks them, before Dec 14 | v2 went live the same day. A third version would strand the site, the backend and anyone who imported v2 |
+| Dec 8 | The deployer key is not imported into Adena; deployer actions go through `gnokey` and Adena tests use a faucet wallet | The deployer is the ring admin and cannot be replaced |
 
 Add: date, decision, reason. Do not delete old rows; add a new one that replaces them.

@@ -36,6 +36,8 @@ A first self-review of `ring.gno` on 2026-12-01. Not an independent security aud
 - Vouching is open to any wallet, so it is a community signal, not proof. Limits: 25 given per address, 300 per member, notes 80 bytes.
 - The guestbook has an owner-only `Delete`, and sanitises lines when rendering.
 - The site calls realms from the visitor's own Adena wallet. It holds no keys and never funds wallets.
-- Deployed realms cannot change. `pulse/v1` keeps its 20 hour check-in gap; `pulse/v2` is planned.
+- Deployed realms cannot change. `pulse/v1` keeps its 20 hour check-in gap; `pulse/v2` (once per UTC day) is live and is the one the site uses. Both stay in `PROJECT_REALMS`.
+- `pulse/v2` differs from v1 only in the check-in rule (checked with a diff on 2026-12-08). `gno test` passes, with two new tests for the UTC day boundary.
+- Vouch reads are keyed by realm path, not by address. An outside builder asked for address reads on 2026-12-08; a helper realm is a possible addition, not decided (see SCOPE.md).
 - Planned Telegram bot: the backend will store an address and a chat id, and send reminders. Anyone can request a link for any address, but the reminder goes only to the chat that opened the link. State this on the site. Needs rate limiting and CORS for the new POST endpoint.
 - Not done: rate limiting, SQLite backups.

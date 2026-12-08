@@ -14,7 +14,8 @@
 | Alpha | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha` |
 | Beta | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta` |
 | Gamma | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma` |
-| Pulse (vouches, check-ins) | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v1` (deployed 2026-12-02, 18.9M gas) |
+| Pulse v1 (vouches, check-ins; no longer used by the site, still counted) | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v1` (deployed 2026-12-02, 18.9M gas) |
+| Pulse v2 (vouches, check-ins once per UTC day; current) | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2` (deployed 2026-12-08, 20.8M gas, live within minutes) |
 | Guestbook (member, public Sign) | `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1` (deployed 2026-12-04) |
 
 ## Pre-deploy check
@@ -44,6 +45,9 @@ gnokey query vm/qpkgmeta_json -data "$NS/PKG" -remote https://rpc.onyx.testnets.
 gnokey maketx call -pkgpath $NS/ring/v1 -func Remove -args THE_REALM_PATH -gas-fee 20000ugnot -gas-wanted 20000000 -max-deposit 5000000ugnot -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 pulseloop
 ```
 
+## If gnokey says `invalid package path`
+`NS` is empty, because a new terminal tab loses it. Run `echo "NS=[$NS]"` and set it again with the export line above.
+
 ## Stuck on `inert`
 1. Run the pre-deploy check. A refused package shows the same "waiting" message.
 2. Check that every import is itself `live`.
@@ -51,7 +55,7 @@ gnokey maketx call -pkgpath $NS/ring/v1 -func Remove -args THE_REALM_PATH -gas-f
 4. Still stuck: ask in the hackathon channel on https://discord.gg/gnoland
 
 ## Cost seen
-A call that adds a member cost about 0.11 GNOT (gas fee plus storage deposit). The ring v1 deploy used 19M gas. The v0 ring and demos are deployed but unused.
+A call that adds a member cost about 0.11 GNOT (gas fee plus storage deposit). The ring v1 deploy used 19M gas and the pulse/v2 deploy 20.8M, so use `-gas-wanted 25000000` with `-gas-fee 25000ugnot` for packages that size. The v0 ring and demos are deployed but unused.
 
 ## Backend and frontend
 Both are deployed (below). To run locally, see `backend/README.md`. The backend needs a writable folder for
@@ -69,7 +73,7 @@ Both are deployed (below). To run locally, see `backend/README.md`. The backend 
 
 ### Update the live backend
 
-    ssh -i ~/.ssh/pulseloop_oracle ubuntu@<vm-ip>
+    ssh -i ~/.ssh/pulseloop_oracle ubuntu@pulseloop.duckdns.org
     cd ~/pulseloop && git pull
     cd backend && source .venv/bin/activate && pip install -r requirements.txt
     sudo systemctl restart pulseloop
@@ -93,13 +97,13 @@ Oracle may reclaim an Always Free VM that is idle for 7 days (CPU 95th percentil
 
 ## Pulse realm and our own wallets
 
-- Settings on the server (`backend/.env`): `PULSE_PATH` (the pulse realm), `PROJECT_REALMS` (extra realms of ours, optional), `TEAM_ADDRESSES` (never counted).
+- Settings on the server (`backend/.env`): `PULSE_PATH` (the pulse realm), `PROJECT_REALMS` (extra realms of ours, optional), `TEAM_ADDRESSES` (never counted). Since 2026-12-08, `PULSE_PATH` is `pulse/v2` and `PROJECT_REALMS` is `guestbook/v1,pulse/v1`, so v1 still counts. The earlier `.env` is backed up on the VM as `~/.env.backup-2026-12-08`. A change to `.env` needs `sudo systemctl restart pulseloop`.
 - A second Onyx wallet, `tester`, exists to try the realm as an ordinary user. It is funded from the main wallet and listed in `TEAM_ADDRESSES`. Add any new test or team wallet there BEFORE it calls our realms.
 - Seen cost on Onyx: first vouch 0.147 GNOT in total (0.137 storage deposit), check-in 0.072 GNOT.
 - Try it:
 
-      gnokey maketx call -pkgpath "$NS/pulse/v1" -func Vouch -args "$NS/demo/v1/alpha" -args "a note" -gas-fee 10000ugnot -gas-wanted 10000000 -max-deposit 1000000ugnot -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 tester
-      gnokey query vm/qeval -data "$NS/pulse/v1.VouchCount(\"$NS/demo/v1/alpha\")" -remote https://rpc.onyx.testnets.gno.land:443
+      gnokey maketx call -pkgpath "$NS/pulse/v2" -func Vouch -args "$NS/demo/v1/alpha" -args "a note" -gas-fee 10000ugnot -gas-wanted 10000000 -max-deposit 1000000ugnot -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 tester
+      gnokey query vm/qeval -data "$NS/pulse/v2.VouchCount(\"$NS/demo/v1/alpha\")" -remote https://rpc.onyx.testnets.gno.land:443
 
 ## Frontend and local setup
 

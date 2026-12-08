@@ -14,7 +14,7 @@ Built for the Gnome Tavern hackathon. Everything below is live on the Onyx testn
 | What | Where |
 |---|---|
 | Ring realm | [`ring/v1`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1) |
-| Pulse realm (vouches, check-ins) | [`pulse/v1`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v1) |
+| Pulse realm (vouches, check-ins) | [`pulse/v2`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2) |
 | Guestbook (a real member anyone can sign) | [`guestbook/v1`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1) |
 | Demo members | [Alpha](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha), [Beta](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta), [Gamma](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma) |
 | Web app | https://pulseloop-gno.vercel.app |
@@ -36,10 +36,10 @@ Member realms --Join--> Ring realm (chain)  <--reads-- Pulse realm (chain)
 
 - **Ring** (`realm/ring`): an ordered list of realms. A realm joins in its own `init`, and its page
   shows links to its two neighbours.
-- **Pulse** (`realm/pulse`): a second realm that reads the ring.
+- **Pulse** (`realm/pulse_v2`, live; `realm/pulse` is the earlier v1): a second realm that reads the ring.
   - `Vouch(path, note)`: any wallet can vouch for a member, with an optional note of up to 80 bytes.
     You cannot vouch for your own realm. Vouching again replaces your note. `Unvouch(path)` takes it back.
-  - `CheckIn(path)`: the owner of a member realm says it is alive. Once every 20 hours. A realm that
+  - `CheckIn(path)`: the owner of a member realm says it is alive. Once per UTC day. A realm that
     checked in during the last 30 days is "alive".
 - **Guestbook** (`realm/guestbook`): a public wall and a member of the ring. `Sign(message)` leaves a
   line of up to 120 bytes from any account. Each address keeps its latest 5 lines and the book keeps the
@@ -110,19 +110,33 @@ export NS=gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop
 export REMOTE=https://rpc.onyx.testnets.gno.land:443
 
 # vouch for a member (any account)
-gnokey maketx call -pkgpath "$NS/pulse/v1" -func Vouch -args "$NS/demo/v1/alpha" -args "a short note" \
+gnokey maketx call -pkgpath "$NS/pulse/v2" -func Vouch -args "$NS/demo/v1/alpha" -args "a short note" \
   -gas-fee 10000ugnot -gas-wanted 10000000 -max-deposit 1000000ugnot -broadcast -chainid onyx-1 -remote $REMOTE YOUR_KEY
 
 # check in a realm you own
-gnokey maketx call -pkgpath "$NS/pulse/v1" -func CheckIn -args "gno.land/r/YOUR_ADDRESS/myapp" \
+gnokey maketx call -pkgpath "$NS/pulse/v2" -func CheckIn -args "gno.land/r/YOUR_ADDRESS/myapp" \
   -gas-fee 10000ugnot -gas-wanted 10000000 -max-deposit 1000000ugnot -broadcast -chainid onyx-1 -remote $REMOTE YOUR_KEY
 
 # read a member's vouch count
-gnokey query vm/qeval -data "$NS/pulse/v1.VouchCount(\"$NS/demo/v1/alpha\")" -remote $REMOTE
+gnokey query vm/qeval -data "$NS/pulse/v2.VouchCount(\"$NS/demo/v1/alpha\")" -remote $REMOTE
 ```
 
 On Onyx, a first vouch cost about 0.147 GNOT in total (most of it a refundable storage deposit) and a
 check-in about 0.072 GNOT.
+
+## Read PulseLoop from your realm
+
+Another realm can import the pulse realm and read it. In
+`gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2`, `path` is the full realm path of a ring member:
+
+| Function | Returns |
+|---|---|
+| `VouchCount(path string) int` | Vouches the member has received |
+| `VouchList(path string, offset, limit int) string` | One line per vouch, tab separated: voter address, note, unix time. Up to 50 per page |
+| `Alive(path string) bool` | Checked in during the last 30 days |
+| `LastCheckIn(path string) string` | `unixtime<TAB>count`, or empty if it never checked in |
+
+Vouches are stored per member realm path. There is no call for "did this address vouch" and none for the vouches an address has given, so page `VouchList` for the realm, and list the member paths with `ring.List(offset, limit)` in the ring package. A realm holds at most 300 vouches and any wallet can vouch (25 per address), so treat vouches as a community signal, not proof. These reads have not yet been tested from another realm.
 
 ## API
 
