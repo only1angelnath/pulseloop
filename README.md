@@ -176,6 +176,7 @@ git clone https://github.com/only1angelnath/pulseloop.git
 cd pulseloop/realm
 (cd ring && gno test .)
 (cd pulse && gno test .)
+(cd pulse_v2 && gno test .)
 (cd guestbook && gno test .)
 (cd demo/v1/gamma && gno test .)
 

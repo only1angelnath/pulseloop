@@ -2,7 +2,64 @@
 
 Update at the end of every session. Newest state at the top.
 
-## Current state (2026-12-07)
+## START HERE: state at 2026-12-09 (written after the Dec 8 to 9 session)
+
+Deadlines: submissions close 18 Dec 01:00 UTC (02:00 Lagos); aim to submit on 17 Dec. Last contract deploy 14 Dec. Record the demo video by about 15 Dec. Winners 21 Dec.
+
+**Live now (Onyx testnet)**
+- Realms: `ring/v1`, `pulse/v2` (current), `pulse/v1` (kept, still counted), `guestbook/v1`, demos Alpha, Beta, Gamma. Paths are in DEPLOYMENT.md. Ring members: Alpha, Beta, Gamma, Guestbook, `test1` (faucet wallet test listing, to be removed) and Assay (first outside member, listed by its owner).
+- Site https://pulseloop-gno.vercel.app. Backend https://pulseloop.duckdns.org (Oracle VM, Caddy, systemd, one worker). Everything is pushed to `main`.
+- Server `.env`: `PULSE_PATH` is `pulse/v2`; `PROJECT_REALMS` is `guestbook/v1,pulse/v1`; `TEAM_ADDRESSES` holds our two test wallets; `PULSE_CACHE_SECONDS=10`; `TELEGRAM_BOT_TOKEN` is set. The first token was pasted into a chat by mistake on 9 Dec; it was revoked in BotFather and the new one was put on the server. Copies on the VM: `~/.env.backup-2026-12-08` and `~/pulseloop.db.bak-before-telegram`.
+- Telegram reminders: bot @pulseloop_tgbot, `POST /v1/telegram/link` (api.md section 5), and a "Remind me on Telegram" block in the owner panel on `/members`.
+- Commit trail: `4b3d270` owner panel, `53ece4a` pulse/v2, `807f367` site on v2, `5ff5bf4` docs pass, `e9fd21c` Telegram backend and docs, `d3bae51` Telegram button.
+
+**How the Telegram bot works** (code in `backend/app/telegram.py`, 28 tests in `backend/tests/test_telegram.py`)
+- The site asks for a one-time link for an address. The person opens it in Telegram and presses Start. The bot polls Telegram (no webhook; it clears any webhook at start) and links that chat to the address. A link works once and expires after 15 minutes.
+- Once per UTC day, from `REMINDER_HOUR_UTC` (default 8, which is 09:00 in Lagos), each link is looked at: ring realms under that address whose last check-in is not from today (UTC) are named in one plain text message. A link made after that hour gets a message within a minute if a realm is due. `/stop` removes every link of that chat. A blocked chat is dropped.
+- Limits: 3 waiting links per address, 500 in all, 10 link requests an hour per client address, 5 chats per address, 5 addresses per chat. The bot loops run only where `COLLECT=1`.
+- The token is only in the server `.env`. The Telegram client never logs a URL or an httpx error text, and `Settings` hides the token from its repr.
+- State is in SQLite tables `tg_tokens`, `tg_links`, `tg_state`. Count links without printing chat ids: `ssh -i ~/.ssh/pulseloop_oracle ubuntu@pulseloop.duckdns.org "cd ~/pulseloop/backend && .venv/bin/python -c \"import sqlite3; d=sqlite3.connect('pulseloop.db'); print(d.execute('select count(*) from tg_links').fetchone()[0])\""`.
+
+**Checked**
+
+| What | Evidence |
+|---|---|
+| pulse/v2 live; one real Adena check-in on v2 (2026-12-08 13:32 UTC) | chain query and API agree |
+| Server on v2; `/v1/network` lists four realms | curl |
+| Link endpoint answers 200 on the server; client addresses in the log are real; no Telegram host in the logs | curl and journalctl |
+| Linking with the real bot: link stored, "Linked" message arrived | database count and message received |
+| Backend: 72 tests pass (44 old and 28 new) | scratch copy, Python 3.12 |
+| Frontend: build and lint clean; 8 component tests passed | scratch copy only; the tests are not in the repo |
+
+**Not checked yet**
+- The first scheduled reminder (08:00 UTC on 9 Dec). This is the whole point of the bot.
+- A check-in on v2 after 00:00 UTC is accepted on chain (only unit tests so far).
+- `/stop` on the live bot.
+- The Telegram button on the live Vercel site (pushed, not yet seen live), including the browser POST to the API.
+- Backend tests on this PC (Python 3.14) and on the VM; results were not recorded.
+- Importing the pulse reads from another realm (README says untested).
+
+**Open, in order**
+1. Live site: connect the faucet wallet on `/members`. Under `test1` the Telegram block should appear. Pressing the button and opening the link in the already linked chat should answer "already linked".
+2. Reminder test: if `test1` has not checked in since 00:00 UTC, a message arrives at 09:00 Lagos. Then check in from the site (expect "Due now" to turn into a countdown to the next 00:00 UTC, and count 2). Then send `/stop` (expect "Reminders stopped."). Then remove `test1` with the ring admin `Remove` call from the `pulseloop` key: `export NS=gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop` first, because an empty `NS` gives "invalid package path". If no message came: `journalctl -u pulseloop -n 80 --no-pager`, then check whether `test1` checked in after 00:00 UTC (that means no reminder, by design).
+3. Add one line to the reminder message itself that checking in needs the Adena wallet in a desktop browser (`reminder_text` in `telegram.py`, with a test). The site block already says it.
+4. Assay (first outside builder) asked on Discord for vouch reads by address. Our vouches are stored per realm path. A reply was sent with the reads that exist and a question about which one they need. Wait for the answer. A helper realm only if it blocks them, before 14 Dec, written in SCOPE.md first. Also test a small realm that imports `pulse/v2`, then update the README line that says it is untested.
+5. Real usage: `/v1/network` shows 0 outside users and 0 outside transactions (all calls so far are team wallets). Outreach for real members is the main gap for the retention criteria. We never fund wallets.
+6. Submission pack (17 Dec): DoraHacks short description, demo video (outline in SUBMISSION.md), licence for the public repo, favicon and share image, README pass. Run the checks in TESTING.md: follow the join steps from a fresh address, open every README link logged out, compare displayed numbers with the chain for one member.
+7. Site gaps: retention progress and badge snippet on the member page, "estimate" and "preview" labels on `/members`, guestbook lines on the site, leave, rejoin and unlist from the site, a drawn ring map, the known `npm run lint` errors, unlinking Telegram from the site (today only `/stop` in the chat).
+8. Ops: SQLite backups are not automated (two manual copies exist on the VM). Check the Memory Utilization chart weekly (memhold, DEPLOYMENT.md). Back up `~/.config/gno/data` (the gnokey keybase) to a USB or private cloud folder, never in the repo.
+9. After 21 Dec: mainnet (MAINNET.md): new key, path rewrite script, retention targets.
+
+**How to work in the next session**
+- Share this file, CLAUDE.md, AGENT.md and a fresh dump (`bash ~/pulseloop-dump.sh`). The five lines its secret scan flags are known false positives: prose in docs that mentions recovery phrases or keys.
+- Deliver files, not zips. Changes to existing files go through a small Python installer with asserted anchors that writes nothing unless every edit matches; give it as one file, run it from `~/Downloads`. State the destination path of every file. One command at a time with a checkpoint. Diagnose before fixing.
+- Never use placeholders such as `<vm-ip>` or `<key-name>` in a command (bash reads the angle brackets). Use real values: the VM is `ubuntu@pulseloop.duckdns.org` with `-i ~/.ssh/pulseloop_oracle`; the deployer key is named `pulseloop`.
+- Secrets: never ask for, echo or paste a mnemonic, key or token, and never put one inside a command, not even in a grep pattern. Use `read -rs` on the VM.
+- The assistant has no Go or gno in its sandbox, so Angel runs `gno test`. It can rebuild the backend or frontend from the dump in a scratch folder and run pytest, tsc, eslint and a build there (the frontend needs empty placeholder images for the imports). Say what was and was not run.
+- Frontend rules: `erasableSyntaxOnly` (no constructor parameter properties) and `verbatimModuleSyntax` (use `import type`). Python on this PC is 3.14, in the sandbox 3.12.
+- Update this file at the end of every session, and keep `docs/api.md` true when the API changes.
+
+## Earlier state (2026-12-07, superseded by START HERE above)
 
 **Live on Onyx**
 - Realms: `ring/v1`, `pulse/v1`, `guestbook/v1` (a real member) and demos Alpha, Beta, Gamma. Paths are in DEPLOYMENT.md.

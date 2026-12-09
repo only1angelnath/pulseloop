@@ -4,6 +4,7 @@
 ```bash
 cd ~/pulseloop/realm
 (cd ring && gno test .)
+(cd pulse_v2 && gno test .)
 (cd demo/v1/gamma && gno test .)
 ```
 Covered: join order and neighbours, re-join updates title, leave, a user account cannot join,
@@ -21,7 +22,7 @@ Useful helpers: `testing.SetRealm(testing.NewCodeRealm(path))`, `testing.NewUser
 **A passing local test does not prove the imports exist on chain.** Run the pre-deploy check.
 
 ## Backend
-pytest (`cd backend && python3 -m pytest -q`, 44 tests): member list parsing (including escaped titles), activity counting, error codes,
+pytest (`cd backend && python3 -m pytest -q`, 72 tests, 28 of them for Telegram): member list parsing (including escaped titles), activity counting, error codes,
 chain unreachable. Retention: deployer excluded, repeat callers counted once, failed transactions
 ignored, 30-day boundary.
 
