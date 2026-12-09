@@ -3,7 +3,7 @@ import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from .chain import ChainClient, ChainError, parse_int, parse_string
+from .chain import ChainClient, ChainError, parse_string
 
 PAGE = 50
 MAX_VOUCHES = 400  # the realm holds at most 300 per member; this only stops a runaway loop
@@ -62,12 +62,6 @@ async def fetch_vouches(chain: ChainClient, pulse_path: str, path: str) -> list[
 
 async def fetch_checkin(chain: ChainClient, pulse_path: str, path: str) -> tuple[int, int] | None:
     return parse_checkin(parse_string(await chain.qeval(f'{pulse_path}.LastCheckIn("{path}")')))
-
-
-async def summary(chain: ChainClient, pulse_path: str, path: str) -> dict:
-    """Small numbers for the ring map: how many vouches, and whether the member is alive."""
-    count = parse_int(await chain.qeval(f'{pulse_path}.VouchCount("{path}")'))
-    return {"vouches": count, "alive": is_alive(await fetch_checkin(chain, pulse_path, path), time.time())}
 
 
 async def detail(chain: ChainClient, pulse_path: str, path: str, owners: set[str]) -> dict:

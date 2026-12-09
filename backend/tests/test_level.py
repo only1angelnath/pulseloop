@@ -3,7 +3,7 @@ import xml.dom.minidom
 
 from app.level import badge_svg, compute_level, level_name
 from tests.test_activity import api_with_data
-from tests.test_pulse import NOW, OWN, api
+from tests.test_pulse import NOW, OTHER, OWN, api
 
 
 def pulse(vouches=0, from_members=0, checkins=None, alive=True):
@@ -75,6 +75,22 @@ def test_both_badge_styles_are_plain_svg():
         assert "Nova" not in svg and level["name"] in svg
 
 
+def test_every_level_has_a_plain_svg_badge_in_both_styles():
+    cases = [compute_level(0, pulse()), compute_level(1, None), compute_level(5, pulse(1, 0, 1)),
+             compute_level(5, pulse(3, 1, 7)), compute_level(20, pulse(10, 3, 30)), compute_level(None, None)]
+    assert [c["name"] for c in cases[:5]] == ["Listed", "Spark", "Pulse", "Beacon", "Nova"]
+    for level in cases:
+        for style, width in (("flat", None), ("card", "240")):
+            svg = badge_svg(level, style)
+            root = xml.dom.minidom.parseString(svg).documentElement
+            assert root.tagName == "svg" and "<script" not in svg and "href" not in svg and "<image" not in svg
+            assert "font-face" not in svg and "@import" not in svg
+            assert "http://" not in svg.replace('xmlns="http://www.w3.org/2000/svg"', "")
+            assert width is None or root.getAttribute("width") == width
+            assert level["name"] in svg or not level["known"]  # a flat badge for an unscored realm says "member"
+    assert "not scored yet" in badge_svg(cases[-1], "card") and "member" in badge_svg(cases[-1], "flat")
+
+
 def test_member_api_carries_the_level():
     client = api_with_data(True)
     body = client.get("/v1/member", params={"path": "gno.land/r/test/a"}).json()
@@ -114,3 +130,33 @@ def test_badge_route_shows_pulse_level():
     _, client = api(checkins={OWN: checkin})
     svg = client.get("/v1/badge.svg", params={"path": OWN}).text
     assert "Pulse 3/9" in svg
+
+
+def test_members_list_carries_a_compact_level():
+    checkin = f"{NOW}\t7"
+    vouch = "g1friend\tnice\t" + str(NOW) + "\n"
+    _, client = api(vouches={OWN: [vouch]}, checkins={OWN: checkin})
+    members = {m["path"]: m for m in client.get("/v1/members").json()["members"]}
+    assert members[OWN]["level"] == {"name": "Pulse", "points": 3, "max": 9, "known": True}
+    assert members[OWN]["pulse"] == {"vouches": 1, "alive": True}
+    assert members[OTHER]["level"]["name"] == "Listed" and members[OTHER]["level"]["points"] == 0
+
+
+def test_members_list_and_member_page_agree_on_the_level():
+    _, client = api(vouches={OWN: [f"g1a\t\t{NOW}\n", f"g1b\t\t{NOW}\n"]}, checkins={OWN: f"{NOW}\t30"})
+    listed = {m["path"]: m["level"] for m in client.get("/v1/members").json()["members"]}
+    for path, level in listed.items():
+        page = client.get("/v1/member", params={"path": path}).json()["level"]
+        assert level == {k: page[k] for k in ("name", "points", "max", "known")}
+
+
+def test_members_list_level_is_unknown_before_the_first_scan():
+    client = api_with_data(False)
+    level = client.get("/v1/members").json()["members"][0]["level"]
+    assert level["known"] is False and level["name"] == "Listed" and level["points"] == 0
+
+
+def test_members_list_level_still_works_without_the_pulse_realm():
+    _, client = api(pulse_path="")
+    members = client.get("/v1/members").json()["members"]
+    assert all(m["pulse"] is None and m["level"]["name"] == "Listed" for m in members)

@@ -26,7 +26,8 @@ Members are listed in ring order. Each links to the one before and after it, and
       "kind": "code",
       "description": "A guestbook where visitors leave a line.",
       "activity": { "calls30d": 12, "callers30d": 4 },
-      "pulse": { "vouches": 3, "alive": true }
+      "pulse": { "vouches": 3, "alive": true },
+      "level": { "name": "Pulse", "points": 4, "max": 9, "known": true }
     },
     {
       "path": "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta",
@@ -34,7 +35,8 @@ Members are listed in ring order. Each links to the one before and after it, and
       "url": "https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta",
       "kind": "listed",
       "description": null,
-      "activity": null
+      "activity": null,
+      "level": { "name": "Listed", "points": 0, "max": 9, "known": false }
     }
   ]
 }
@@ -47,6 +49,8 @@ Members are listed in ring order. Each links to the one before and after it, and
 `activity` is `null` when stats are not available. The ring map must work without it.
 
 `pulse` is the member's vouch count and whether it checked in during the last 30 days. It is `null` when the pulse realm is not set up or cannot be read right now. Show nothing, not zero, in that case.
+
+`level` is the short form of the Pulse level (section 2 has the full one with the three axes). It is always present and is worked out the same way as on the member page, so the two always agree. `known` is `false` until the realm has been scanned and the pulse realm could not be read; the name is then `Listed`. A client that talks to an older backend may not get `level` at all and must cope with that.
 
 ## 2. Member page: `GET /v1/member?path=...`
 

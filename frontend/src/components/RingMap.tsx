@@ -11,6 +11,8 @@ interface RingMember {
   kind: string
   activity: { calls30d: number; callers30d: number } | null
   pulse: { vouches: number; alive: boolean } | null
+  // Missing while the site is newer than the backend; the map then keeps its old look.
+  level?: { name: string; points: number; max?: number; known: boolean } | null
 }
 
 type State =
@@ -23,6 +25,20 @@ const CENTRE = SIZE / 2
 const RADIUS = 120
 const MAX_NODES = 60 // more than this would be unreadable; the rest are on /members
 const MAX_LABELLED = 8 // names beside the dots only while there is room for them
+
+// The same hues as the badge (backend/app/level.py) and MemberLevel.tsx. The bright shades are too pale
+// on the cream page (contrast 1.5 to 2.9), so light pages get the deeper shade and dark pages the bright one.
+const LEVELS = [
+  { name: 'Listed', fill: 'fill-[#6b7280] dark:fill-[#9ca3af]', stroke: 'stroke-[#6b7280] dark:stroke-[#9ca3af]', swatch: 'bg-[#6b7280] dark:bg-[#9ca3af]', text: 'text-[#6b7280] dark:text-[#9ca3af]' },
+  { name: 'Spark', fill: 'fill-[#b45309] dark:fill-[#f59e0b]', stroke: 'stroke-[#b45309] dark:stroke-[#f59e0b]', swatch: 'bg-[#b45309] dark:bg-[#f59e0b]', text: 'text-[#b45309] dark:text-[#f59e0b]' },
+  { name: 'Pulse', fill: 'fill-[#2563eb] dark:fill-[#3b82f6]', stroke: 'stroke-[#2563eb] dark:stroke-[#3b82f6]', swatch: 'bg-[#2563eb] dark:bg-[#3b82f6]', text: 'text-[#2563eb] dark:text-[#3b82f6]' },
+  { name: 'Beacon', fill: 'fill-[#7c3aed] dark:fill-[#a78bfa]', stroke: 'stroke-[#7c3aed] dark:stroke-[#a78bfa]', swatch: 'bg-[#7c3aed] dark:bg-[#a78bfa]', text: 'text-[#7c3aed] dark:text-[#a78bfa]' },
+  { name: 'Nova', fill: 'fill-[#0f766e] dark:fill-[#2dd4bf]', stroke: 'stroke-[#0f766e] dark:stroke-[#2dd4bf]', swatch: 'bg-[#0f766e] dark:bg-[#2dd4bf]', text: 'text-[#0f766e] dark:text-[#2dd4bf]' },
+]
+
+function levelOf(member: RingMember) {
+  return LEVELS.find((l) => l.name === member.level?.name) ?? LEVELS[0]
+}
 
 function clip(text: string, length: number) {
   const clean = text.replace(/\s+/g, ' ').trim() || '(untitled)'
@@ -71,6 +87,8 @@ function RingMap() {
   const labelled = shown.length > 0 && shown.length <= MAX_LABELLED
   const points = shown.map((_, i) => position(i, shown.length))
   const current = active !== null ? shown[active] : undefined
+  // Colour by level only when the backend sends it; otherwise keep the old filled and hollow dots.
+  const byLevel = shown.some((m) => m.level)
 
   function open(path: string) {
     navigate(`/member?path=${encodeURIComponent(path)}`)
@@ -116,6 +134,12 @@ function RingMap() {
           {shown.map((member, i) => {
             const p = points[i]
             const alive = member.pulse?.alive === true
+            const level = byLevel ? levelOf(member) : undefined
+            const levelText = !byLevel
+              ? ''
+              : member.level?.known
+                ? ` Level ${member.level.name}, ${member.level.points} of ${member.level.max ?? 9}.`
+                : ' Level not scored yet.'
             const isActive = active === i
             const cos = Math.cos(p.angle)
             const sin = Math.sin(p.angle)
@@ -128,7 +152,7 @@ function RingMap() {
                 key={member.path}
                 role="link"
                 tabIndex={0}
-                aria-label={`${member.title}. ${kindLabel(member.kind)}. ${
+                aria-label={`${member.title}. ${kindLabel(member.kind)}.${levelText} ${
                   alive ? 'Checked in during the last 30 days' : 'No recent check-in'
                 }. Open its page.`}
                 className="cursor-pointer outline-none"
@@ -152,9 +176,9 @@ function RingMap() {
                     cx={p.x}
                     cy={p.y}
                     r={radius + 5}
-                    fill="currentColor"
+                    fill={level ? undefined : 'currentColor'}
                     fillOpacity="0.18"
-                    className="motion-safe:animate-pulse"
+                    className={`motion-safe:animate-pulse ${level ? level.fill : ''}`}
                   />
                 )}
 
@@ -163,9 +187,10 @@ function RingMap() {
                     cx={p.x}
                     cy={p.y}
                     r={radius + 4}
-                    stroke="currentColor"
+                    stroke={level ? undefined : 'currentColor'}
                     strokeOpacity="0.8"
                     strokeDasharray="2.5 2.5"
+                    className={level ? level.stroke : ''}
                   />
                 )}
 
@@ -173,9 +198,15 @@ function RingMap() {
                   cx={p.x}
                   cy={p.y}
                   r={isActive ? radius + 2 : radius}
-                  stroke="currentColor"
+                  stroke={level ? undefined : 'currentColor'}
                   strokeWidth="2"
-                  className={alive ? 'fill-current' : 'fill-[#E9DBC5] dark:fill-[#172235]'}
+                  className={
+                    level
+                      ? `${level.fill} ${level.stroke}`
+                      : alive
+                        ? 'fill-current'
+                        : 'fill-[#E9DBC5] dark:fill-[#172235]'
+                  }
                 />
 
                 {labelled && (
@@ -205,6 +236,13 @@ function RingMap() {
               <span className="mt-1 text-[10px] text-[#77766C] dark:text-[#B8BECA]">
                 {kindLabel(current.kind)}
               </span>
+              {byLevel && (
+                <span className={`mt-1 text-[10px] font-bold ${levelOf(current).text}`}>
+                  {current.level?.known
+                    ? `${current.level.name} · ${current.level.points}/${current.level.max ?? 9}`
+                    : 'Not scored yet'}
+                </span>
+              )}
               <span className="mt-1 text-[10px] font-semibold text-[#315BFF] dark:text-[#8EA7FF]">
                 {current.pulse
                   ? `${current.pulse.vouches} vouch${current.pulse.vouches === 1 ? '' : 'es'}`
@@ -231,14 +269,31 @@ function RingMap() {
 
       {/* Key */}
       <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#77766C] dark:text-[#8995A8]">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full border-2 border-[#315BFF] bg-[#315BFF] dark:border-[#8EA7FF] dark:bg-[#8EA7FF]" />
-          Checked in lately
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full border-2 border-[#315BFF] dark:border-[#8EA7FF]" />
-          Not yet
-        </span>
+        {byLevel ? (
+          <>
+            {LEVELS.map((l) => (
+              <span key={l.name} className="inline-flex items-center gap-1.5">
+                <span className={`h-2.5 w-2.5 rounded-full ${l.swatch}`} />
+                {l.name}
+              </span>
+            ))}
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#6b7280] ring-4 ring-[#6b7280]/25 dark:bg-[#9ca3af] dark:ring-[#9ca3af]/25" />
+              Glow: checked in lately
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full border-2 border-[#315BFF] bg-[#315BFF] dark:border-[#8EA7FF] dark:bg-[#8EA7FF]" />
+              Checked in lately
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full border-2 border-[#315BFF] dark:border-[#8EA7FF]" />
+              Not yet
+            </span>
+          </>
+        )}
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-[#315BFF] dark:border-[#8EA7FF]" />
           Listed by owner

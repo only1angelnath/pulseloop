@@ -13,7 +13,7 @@ from .chain import ChainClient, ChainError
 from .collector import collect_loop
 from .config import Settings, load_settings
 from .indexer import IndexerClient
-from .pulse import Cache, detail, summary
+from .pulse import Cache, detail
 from .ring import Member, fetch_members, first_paragraph, is_member, neighbours, valid_path
 from .level import badge_svg, compute_level
 from .stats import activity, deployer_of, parse_utc, retention
@@ -120,16 +120,18 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
         ret = retention(path, calls, now, parse_utc(settings.counted_since), settings.network, settings.team_addresses)
         return act, ret, act["callers30d"]
 
-    async def pulse_summaries(request: Request, found: list[Member]) -> dict:
-        """Vouch count and alive flag for each member; None when the pulse realm is not set up or unreadable."""
+    async def pulse_details(request: Request, found: list[Member]) -> dict:
+        """Vouches and check-in for each member, the same answers (and cache) as the member page;
+        None for a member when the pulse realm is not set up or unreadable."""
         if not settings.pulse_path:
             return {m.path: None for m in found}
+        owners = {o for o in (deployer_of(m.path) for m in found) if o}
         chain, cache, limit = request.app.state.chain, request.app.state.pulse_cache, asyncio.Semaphore(8)
 
         async def one(m: Member):
             async with limit:
                 try:
-                    return await cache.get(("summary", m.path), lambda: summary(chain, settings.pulse_path, m.path))
+                    return await cache.get(("detail", m.path), lambda: detail(chain, settings.pulse_path, m.path, owners))
                 except ChainError:
                     return None
 
@@ -211,21 +213,26 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
     @app.get("/v1/members")
     async def members(request: Request):
         found = await members_or_502(request)
-        pulses = await pulse_summaries(request, found)
+        pulses = await pulse_details(request, found)
         texts = await descriptions(request, found)
+
+        def row(m: Member) -> dict:
+            act, ret, _ = stats_for(request, m.path)
+            pulse = pulses[m.path]
+            level = compute_level(ret["monthlyActive"]["count"] if ret else None, pulse)
+            return {
+                "path": m.path, "title": m.title, "url": realm_url(m.path), "kind": m.kind,
+                "description": texts[m.path],
+                "activity": None if act is None else {"calls30d": act["calls30d"], "callers30d": act["callers30d"]},
+                "pulse": None if pulse is None else {"vouches": pulse["vouches"]["count"],
+                                                     "alive": bool(pulse["checkIn"] and pulse["checkIn"]["alive"])},
+                "level": {"name": level["name"], "points": level["points"], "max": level["max"], "known": level["known"]},
+            }
+
         return {
             "count": len(found),
             "updatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "members": [
-                {
-                    "path": m.path, "title": m.title, "url": realm_url(m.path), "kind": m.kind,
-                    "description": texts[m.path],
-                    "activity": (lambda a: None if a is None else {"calls30d": a["calls30d"], "callers30d": a["callers30d"]})(
-                        stats_for(request, m.path)[0]),
-                    "pulse": pulses[m.path],
-                }
-                for m in found
-            ],
+            "members": [row(m) for m in found],
         }
 
     @app.get("/v1/member")
