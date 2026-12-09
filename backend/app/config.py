@@ -1,6 +1,6 @@
 """Settings, read from environment variables (and an optional .env file)."""
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -32,6 +32,10 @@ class Settings:
     project_realms: tuple[str, ...] = ()
     pulse_path: str = ""
     pulse_cache_seconds: float = 60.0
+    telegram_token: str = field(default="", repr=False)  # never printed
+    telegram_bot: str = "pulseloop_tgbot"
+    site_url: str = "https://pulseloop-gno.vercel.app"
+    reminder_hour_utc: int = 8  # 09:00 in Lagos
 
     def project_paths(self) -> list[str]:
         """The ring first, then our other realms, each once."""
@@ -67,4 +71,8 @@ def load_settings() -> Settings:
         project_realms=tuple(_csv("PROJECT_REALMS")),
         pulse_path=os.environ.get("PULSE_PATH", "").strip(),
         pulse_cache_seconds=float(os.environ.get("PULSE_CACHE_SECONDS", "60")),
+        telegram_token=os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(),
+        telegram_bot=os.environ.get("TELEGRAM_BOT_NAME", "pulseloop_tgbot").strip().lstrip("@"),
+        site_url=os.environ.get("SITE_URL", "https://pulseloop-gno.vercel.app").strip().rstrip("/"),
+        reminder_hour_utc=max(0, min(23, int(os.environ.get("REMINDER_HOUR_UTC", "8")))),
     )

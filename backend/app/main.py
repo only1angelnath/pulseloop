@@ -17,6 +17,8 @@ from .pulse import Cache, detail, summary
 from .ring import Member, fetch_members, first_paragraph, is_member, neighbours, valid_path
 from .stats import activity, badge_svg, deployer_of, parse_utc, retention
 from .store import Store
+from .telegram import (TOKEN_SECONDS, LinkLimit, RateLimiter, TelegramClient, create_link, poll_loop,
+                       reminder_loop, valid_address)
 
 
 class ApiError(Exception):
@@ -45,7 +47,8 @@ class MembersCache:
         return self.members
 
 
-def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTransport | None = None,
+               tg_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
     settings = settings or load_settings()
 
     @asynccontextmanager
@@ -55,7 +58,9 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
         app.state.cache = MembersCache(settings.cache_seconds)
         app.state.store = Store(settings.db_path)
         app.state.pulse_cache = Cache(settings.pulse_cache_seconds)
-        task = None
+        tg_http = httpx.AsyncClient(timeout=10, transport=tg_transport) if settings.telegram_token else None
+        app.state.tg = TelegramClient(settings.telegram_token, tg_http) if tg_http else None
+        task, tg_tasks = None, []
         if settings.collect_enabled:
             async def paths() -> list[str]:
                 found = await app.state.cache.get(app.state.chain, settings.ring_path)
@@ -65,13 +70,26 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
             task = asyncio.create_task(collect_loop(
                 app.state.chain, IndexerClient(settings.indexer_url, client), app.state.store,
                 paths, settings.collect_seconds))
+            if app.state.tg:
+                # The bot loops run only where COLLECT=1, so a laptop never competes with the server for the bot.
+                tg_tasks.append(asyncio.create_task(poll_loop(app.state.tg, app.state.store, settings.reminder_hour_utc)))
+                if settings.pulse_path:
+                    async def ring_members() -> list[Member]:
+                        return await app.state.cache.get(app.state.chain, settings.ring_path)
+
+                    tg_tasks.append(asyncio.create_task(reminder_loop(
+                        settings, app.state.store, app.state.chain, ring_members, app.state.tg)))
         yield
         if task:
             task.cancel()
+        for t in tg_tasks:
+            t.cancel()
         await client.aclose()
+        if tg_http:
+            await tg_http.aclose()
 
     app = FastAPI(title="PulseLoop API", lifespan=lifespan)
-    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET"])
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"])
 
     @app.exception_handler(ApiError)
     async def api_error(_: Request, exc: ApiError):
@@ -148,6 +166,28 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
                 return await describe(request, m)
 
         return dict(zip((m.path for m in found), await asyncio.gather(*(one(m) for m in found))))
+
+    link_limiter = RateLimiter(10, 60 * 60)  # link requests per hour for each client address
+
+    @app.post("/v1/telegram/link")
+    async def telegram_link(request: Request):
+        """Starts linking a Telegram chat to an address. Returns the link to open in Telegram."""
+        if request.app.state.tg is None:
+            raise ApiError(503, "telegram_unavailable", "Telegram reminders are not switched on.")
+        if not link_limiter.allow(request.client.host if request.client else "unknown"):
+            raise ApiError(429, "rate_limited", "Too many requests. Try again in a while.")
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        address = body.get("address") if isinstance(body, dict) else None
+        if not valid_address(address):
+            raise ApiError(400, "invalid_address", "address must be a Gno address starting with g1.")
+        try:
+            url = create_link(request.app.state.store, settings.telegram_bot, address, time.time())
+        except LinkLimit:
+            raise ApiError(429, "rate_limited", "Too many links are waiting for this address. Try again in a few minutes.")
+        return {"url": url, "expiresInSeconds": TOKEN_SECONDS}
 
     @app.get("/healthz")
     async def healthz():

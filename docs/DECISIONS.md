@@ -33,5 +33,6 @@
 | Dec 8 | `pulse/v2` deployed (check in once per UTC day); replaces the Dec 7 planned row. The site and the backend `PULSE_PATH` use v2, and `pulse/v1` stays in `PROJECT_REALMS` | v1 cannot change. Calls to v1 still count for retention. Vouches and check-ins in v1 do not carry over, so v2 starts empty |
 | Dec 8 | No change to `pulse/v2` for address based vouch reads; a helper realm only if the outside builder says it blocks them, before Dec 14 | v2 went live the same day. A third version would strand the site, the backend and anyone who imported v2 |
 | Dec 8 | The deployer key is not imported into Adena; deployer actions go through `gnokey` and Adena tests use a faucet wallet | The deployer is the ring admin and cannot be replaced |
+| Dec 8 | Telegram bot built: it polls Telegram (no webhook), links are one time and expire in 15 minutes, each link is looked at once per UTC day from the reminder hour, and the bot loops run only where `COLLECT=1` | Nothing inbound to secure, a laptop with `COLLECT=0` cannot compete with the server for the bot, and a person gets at most one message a day for each link |
 
 Add: date, decision, reason. Do not delete old rows; add a new one that replaces them.

@@ -3,7 +3,7 @@
 Status: **live on Onyx** at https://pulseloop.duckdns.org. Frontend and backend agree changes here first.
 
 - Local base URL: `http://localhost:8000`. The production URL comes with deployment.
-- All endpoints are read-only `GET`, no login, JSON unless noted.
+- All endpoints are read-only `GET`, no login, JSON unless noted, except `POST /v1/telegram/link` (section 5).
 - Times are UTC, ISO 8601.
 - A member is identified by its realm path, URL-encoded in `?path=`.
 - `title` and `description` are written by members. Render them as plain text, never as HTML.
@@ -157,6 +157,21 @@ For the join screen, since approval on Onyx can take a while.
 
 Returns `image/svg+xml`. Shows "PulseLoop" and the 30-day caller count, or "member" when stats are not available.
 
+## 5. Telegram reminders: `POST /v1/telegram/link`
+
+Starts linking a Telegram chat to an address, so the owner of a realm gets a daily reminder to check in. It needs the bot token on the server; without it the endpoint answers 503.
+
+Request, JSON: `{ "address": "g1..." }`
+
+```json
+{ "url": "https://t.me/pulseloop_tgbot?start=<one-time token>", "expiresInSeconds": 900 }
+```
+
+- The person opens `url` in Telegram and presses Start. The bot then links that chat to the address.
+- A link works once and expires after 15 minutes. At most 3 links wait for one address and 500 in all; one client address can ask 10 times an hour.
+- Anyone can ask for a link for any address, because nothing proves who they are. The reminder goes only to the chat that opened the link. Say this on the site.
+- From about 08:00 UTC (09:00 in Lagos), once per UTC day, the bot looks at the ring realms under each linked address and sends one plain text message if any of them has not checked in that day. If a chat is linked after that hour and a realm is due, the message comes within a minute. `/stop` in the chat removes every link of that chat.
+
 ## Errors
 
 ```json
@@ -168,5 +183,8 @@ Returns `image/svg+xml`. Shows "PulseLoop" and the 30-day caller count, or "memb
 | 400 | `invalid_path` | `path` is missing or not a realm path |
 | 404 | `not_member` | `/v1/member` or the badge for a non-member |
 | 502 | `chain_unavailable` | The chain cannot be reached and nothing is cached |
+| 400 | `invalid_address` | `address` is missing or not a Gno address (`/v1/telegram/link`) |
+| 429 | `rate_limited` | Too many link requests, or too many links waiting for this address |
+| 503 | `telegram_unavailable` | Telegram reminders are not switched on on the server |
 
 `/v1/status` never returns `not_member`.
