@@ -23,6 +23,8 @@ import {
 import { api } from '../services/api'
 import ActionPanel from '../components/ActionPanel'
 import OwnerPanel from '../components/OwnerPanel'
+import MemberRetention from '../components/MemberRetention'
+import BadgeSnippet from '../components/BadgeSnippet'
 import { kindLabel } from '../services/realm'
 
 interface Neighbour {
@@ -576,6 +578,9 @@ function MemberPage() {
           )}
         </section>
 
+        {/* Retention progress */}
+        <MemberRetention retention={member.retention} />
+
         {/* Daily activity */}
 
         {activity && (
@@ -663,6 +668,9 @@ function MemberPage() {
             </div>
           </section>
         )}
+
+        {/* Badge */}
+        <BadgeSnippet path={member.path} />
 
         {/* Previous and next member */}
 

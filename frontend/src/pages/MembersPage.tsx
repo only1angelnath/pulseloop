@@ -18,6 +18,7 @@ import {
 import { api } from '../services/api'
 import { kindLabel } from '../services/realm'
 import OwnerPanel from '../components/OwnerPanel'
+import RetentionLabels from '../components/RetentionLabels'
 
 interface MemberActivity {
   calls30d: number
@@ -298,6 +299,9 @@ function MembersPage() {
               <p className="mt-1 text-sm text-[#77766C] dark:text-[#8995A8]">
                 Usage progress since {retention.countedSince.slice(0, 10)}
               </p>
+              <div className="mt-3">
+                <RetentionLabels network={retention.network} />
+              </div>
             </div>
 
             <div className="grid gap-3 md:grid-cols-3">
