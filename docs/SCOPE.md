@@ -20,7 +20,9 @@ have to redeploy. Snapshots would need the backend to sign transactions, which i
 - Rotating neighbours
 - A way to change or share the admin role (it is fixed to one address)
 - Spam moderation beyond admin removal
-- Per address vouch reads for outside builders (asked on Dec 8): a small read-only helper realm next to `pulse/v2`, only if it blocks them and before the Dec 14 last deploy. Replaces nothing; ask first
+
+## Dropped
+- Per address vouch reads for outside builders (asked on Dec 8): the small read-only helper realm next to `pulse/v2`. Dropped on Dec 9; nothing was deployed. `realm/example/v1/trustreader` shows how to read `pulse/v2` by realm path. It could only come back if an outside builder says it blocks them, and before the Dec 14 last deploy
 
 ## Cut order if we run late
 1. All stretch items

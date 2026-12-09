@@ -216,3 +216,20 @@ npm ci && npm run dev     # set VITE_API_BASE_URL to use the live API
 - The ring does not check that a listed realm exists.
 - Each address can give at most 25 vouches, and each member can hold at most 300.
 - The backend uses the Onyx indexer, which the organisers confirmed as the supported endpoint. It follows one chain at a time.
+
+## Not built
+
+Known gaps in this version:
+
+- Rotating neighbours. A member's previous and next are fixed by its place in the ring order.
+- A way to change or share the admin role. It is fixed to one address.
+- Moderation beyond admin removal. The admin can remove and restore members, and that is all.
+- Leaving, rejoining and unlisting from the web app. Do these by calling your realm or the ring directly (see "Add your realm").
+- Unlinking Telegram from the web app. Send `/stop` to the bot instead.
+- On-chain snapshots of metrics.
+- A mobile wallet. Adena is desktop only.
+- Mainnet. Everything runs on the Onyx testnet.
+
+## Licence
+
+[MIT](LICENSE). Copyright (c) 2026 PulseLoop.
