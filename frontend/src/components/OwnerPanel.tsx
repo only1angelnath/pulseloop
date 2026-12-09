@@ -5,6 +5,7 @@ import { Check, Clock, LoaderCircle, TriangleAlert } from 'lucide-react'
 import { api } from '../services/api'
 import { nextCheckInAt, PULSE_PATH } from '../services/realm'
 import { explain, useWallet } from '../services/wallet'
+import TelegramReminder from './TelegramReminder'
 
 type Row = { path: string; title: string; last: string | null }
 type Outcome = { ok: boolean; text: string }
@@ -160,6 +161,8 @@ function OwnerPanel({ onChanged }: Props) {
             )
           })}
         </ul>
+
+        <TelegramReminder address={address} />
       </div>
     </section>
   )
