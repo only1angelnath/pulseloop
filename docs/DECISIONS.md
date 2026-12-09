@@ -37,5 +37,6 @@
 | Dec 9 | The helper realm for address based vouch reads is dropped. Nothing was deployed; `realm/example/v1/trustreader` shows how to read `pulse/v2` by realm path | Replaces the Dec 8 row that kept it open. Written in SCOPE.md. It could only return before the Dec 14 last deploy, and only if an outside builder says it blocks them |
 | Dec 9 | The repo is licensed under MIT, copyright PulseLoop | Decided on Dec 9 for the public repo. The `LICENSE` file is in the repo root |
 | Dec 9 | Add a share image (`frontend/public/og.png`) and Open Graph and Twitter card tags to `frontend/index.html` | Links to the site show a preview. The image holds no numbers or claims |
+| Dec 9 | The share image is built from the hero (real logo, `floating.png`, Plus Jakarta Sans), and the favicon is a square crop of the P mark (`frontend/public/favicon.png`) | A first drawn share image was rejected. The wide `light.png` has white text, which shrinks to a strip in a tab and disappears on a light tab |
 
 Add: date, decision, reason. Do not delete old rows; add a new one that replaces them.
