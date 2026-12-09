@@ -148,11 +148,19 @@ Read-only, JSON, no login. Details and examples: [`docs/api.md`](docs/api.md).
 | `GET /v1/member?path=` | One member: neighbours, daily activity, retention progress, vouches, check-ins |
 | `GET /v1/status?path=` | Whether a realm path is deployed, waiting for approval, and joined |
 | `GET /v1/network` | PulseLoop's own progress towards the retention targets |
-| `GET /v1/badge.svg?path=` | A badge to put in your own README |
+| `GET /v1/badge.svg?path=` | A level badge for your own website or README (`&style=card` for the larger one) |
 
 ```markdown
 ![PulseLoop](https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp)
 ```
+
+On a website, use an image:
+
+```html
+<a href="https://pulseloop-gno.vercel.app/member?path=gno.land/r/YOUR_ADDRESS/myapp"><img src="https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp&amp;style=card" alt="PulseLoop level"></a>
+```
+
+The badge shows the realm's Pulse level (Listed, Spark, Pulse, Beacon or Nova), earned from real use, vouches and check-ins. The member page on the site shows how to reach the next level.
 
 ## What the numbers mean
 

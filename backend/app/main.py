@@ -15,7 +15,8 @@ from .config import Settings, load_settings
 from .indexer import IndexerClient
 from .pulse import Cache, detail, summary
 from .ring import Member, fetch_members, first_paragraph, is_member, neighbours, valid_path
-from .stats import activity, badge_svg, deployer_of, parse_utc, retention
+from .level import badge_svg, compute_level
+from .stats import activity, deployer_of, parse_utc, retention
 from .store import Store
 from .telegram import (TOKEN_SECONDS, LinkLimit, RateLimiter, TelegramClient, create_link, poll_loop,
                        reminder_loop, valid_address)
@@ -237,6 +238,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
         entry = next(m for m in found if m.path == path)
         description = await describe(request, entry)
         act, ret, _ = stats_for(request, path)
+        pulse = await pulse_detail(request, found, path)
         return {
             "path": path,
             "title": entry.title,
@@ -246,16 +248,19 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
             "neighbours": near,
             "activity": act,
             "retention": ret,
-            "pulse": await pulse_detail(request, found, path),
+            "pulse": pulse,
+            "level": compute_level(ret["monthlyActive"]["count"] if ret else None, pulse),
         }
 
     @app.get("/v1/badge.svg")
-    async def badge(request: Request, path: str | None = None):
+    async def badge(request: Request, path: str | None = None, style: str | None = None):
         path = checked(path)
         found = await members_or_502(request)
         if neighbours(found, path) is None:
             raise ApiError(404, "not_member", "This realm has not joined the loop.")
-        svg = badge_svg(stats_for(request, path)[2])
+        ret = stats_for(request, path)[1]
+        level = compute_level(ret["monthlyActive"]["count"] if ret else None, await pulse_detail(request, found, path))
+        svg = badge_svg(level, "card" if style == "card" else "flat")
         return Response(svg, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=300"})
 
     @app.get("/v1/status")

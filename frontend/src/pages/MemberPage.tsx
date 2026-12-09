@@ -23,7 +23,8 @@ import {
 import { api } from '../services/api'
 import ActionPanel from '../components/ActionPanel'
 import OwnerPanel from '../components/OwnerPanel'
-import MemberRetention from '../components/MemberRetention'
+import MemberLevel from '../components/MemberLevel'
+import type { LevelData } from '../components/MemberLevel'
 import BadgeSnippet from '../components/BadgeSnippet'
 import { kindLabel } from '../services/realm'
 
@@ -92,6 +93,7 @@ interface Member {
   activity: ActivityData | null
   retention: RetentionData | null
   pulse: PulseData | null
+  level: LevelData | null
 }
 
 function formatDate(value: string | null | undefined) {
@@ -339,6 +341,9 @@ function MemberPage() {
           </div>
         </motion.section>
 
+        {/* Level */}
+        <MemberLevel level={member.level} />
+
         {/* Pulse reputation */}
 
         <section className="mt-12">
@@ -578,9 +583,6 @@ function MemberPage() {
           )}
         </section>
 
-        {/* Retention progress */}
-        <MemberRetention retention={member.retention} />
-
         {/* Daily activity */}
 
         {activity && (
@@ -670,7 +672,7 @@ function MemberPage() {
         )}
 
         {/* Badge */}
-        <BadgeSnippet path={member.path} />
+        <BadgeSnippet path={member.path} title={member.title} />
 
         {/* Previous and next member */}
 

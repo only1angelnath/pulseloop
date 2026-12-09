@@ -58,16 +58,3 @@ def retention(path: str, calls: list[tuple[str, datetime]], now: datetime, count
 
 def parse_utc(text: str) -> datetime:
     return datetime.fromisoformat(text.replace("Z", "+00:00")).astimezone(timezone.utc)
-
-
-def badge_svg(callers30d: int | None) -> str:
-    right = "member" if callers30d is None else f"{callers30d} callers / 30d"
-    left = "PulseLoop"
-    lw, rw = 78, 14 + 7 * len(right)
-    esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{lw + rw}" height="22" role="img" aria-label="{esc(left)}: {esc(right)}">'
-        f'<rect width="{lw}" height="22" fill="#1f2937"/><rect x="{lw}" width="{rw}" height="22" fill="#0f766e"/>'
-        f'<g fill="#fff" font-family="Verdana,sans-serif" font-size="11" text-anchor="middle">'
-        f'<text x="{lw / 2}" y="15">{esc(left)}</text><text x="{lw + rw / 2}" y="15">{esc(right)}</text></g></svg>'
-    )

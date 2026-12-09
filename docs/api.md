@@ -99,6 +99,7 @@ Members are listed in ring order. Each links to the one before and after it, and
 - `pulse.vouches.recent`: the 10 newest, newest first. `note` is written by the voter: render it as plain text. `voter` is an address.
 - `fromMembers`: vouches from addresses that own a ring member. Any wallet can vouch, so this is the stronger signal. Show both numbers.
 - Vouches and check-ins are read from the pulse realm and cached for about a minute.
+- `level`: the Pulse level, a general score of 0 to 9 points from three axes of 0 to 3: `usage` (different wallets that called the realm in 30 days, deployer and team excluded: 1, 5, 20), `trust` (vouches: 1; 3 with 1 from a member; 10 with 3 from members) and `alive` (checked in within 30 days, then 7 and 30 check-ins). Names: Listed (0), Spark (1 to 2), Pulse (3 to 5), Beacon (6 to 7), Nova (8 to 9). `known` is false until the realm has been scanned and the pulse realm could not be read. Each axis has `level`, `max`, `value`, `unit` and `next` (what the next step needs, or `null` at the top). Vouches are a community signal, not proof.
 
 **What activity means:** transactions that call the realm directly. It does not include page views or link clicks, which are not recorded on chain. Label it "calls" and "callers", not "visitors".
 
@@ -155,7 +156,11 @@ For the join screen, since approval on Onyx can take a while.
 
 ## 4. Badge: `GET /v1/badge.svg?path=...`
 
-Returns `image/svg+xml`. Shows "PulseLoop" and the 30-day caller count, or "member" when stats are not available.
+Returns `image/svg+xml`: a plain image for a README or any web page, with the realm's Pulse level and points, or "member" when nothing can be read yet. `style=card` gives a larger card (240 by 84) with the three axes; any other value gives the small one-line badge. Cached for five minutes.
+
+```html
+<a href="https://pulseloop-gno.vercel.app/member?path=gno.land/r/YOUR_ADDRESS/myapp"><img src="https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp" alt="PulseLoop level"></a>
+```
 
 ## 5. Telegram reminders: `POST /v1/telegram/link`
 

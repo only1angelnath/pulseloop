@@ -11,7 +11,7 @@ from app.collector import collect_all, collect_path
 from app.config import Settings
 from app.indexer import SPLIT_AT, Call, IndexerClient, IndexerError, parse_time
 from app.main import create_app
-from app.stats import activity, badge_svg, deployer_of, retention
+from app.stats import activity, deployer_of, retention
 from app.store import Store
 from tests.test_backend import LINES, RING, FakeChain
 
@@ -163,11 +163,6 @@ def test_retention_excludes_deployer_and_counts_users_once():
     assert deployer_of(PATH) == DEPLOYER and deployer_of("gno.land/r/gnoland/x") is None
 
 
-def test_badge():
-    assert "member" in badge_svg(None) and "3 callers / 30d" in badge_svg(3)
-    assert "<script" not in badge_svg(1)
-
-
 def api_with_data(scanned):
     fake = FakeChain(LINES)
     settings = Settings("http://rpc", "https://web.test", RING, ["*"], 0.0, "http://idx", ":memory:", 300, False,
@@ -190,7 +185,7 @@ def test_api_shows_stats_after_scan():
     listed = client.get("/v1/members").json()["members"]
     assert listed[0]["activity"] == {"calls30d": 2, "callers30d": 2} and listed[1]["activity"] is None
     svg = client.get("/v1/badge.svg", params={"path": "gno.land/r/test/a"})
-    assert svg.status_code == 200 and svg.headers["content-type"].startswith("image/svg+xml") and "2 callers" in svg.text
+    assert svg.status_code == 200 and svg.headers["content-type"].startswith("image/svg+xml") and "Spark" in svg.text
 
 
 def test_api_stats_are_null_before_scan_and_badge_errors():
