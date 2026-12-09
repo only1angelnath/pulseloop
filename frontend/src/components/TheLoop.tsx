@@ -5,10 +5,10 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   GitBranch,
-  Radio,
   Users,
-  Zap,
 } from 'lucide-react'
+
+import RingMap from './RingMap'
 
 const stages = [
   {
@@ -32,15 +32,6 @@ const stages = [
       'Anyone can vouch for your realm and you can check in, so everyone can see it is alive.',
     icon: Activity,
   },
-]
-
-const networkNodes = [
-  { x: '50%', y: '8%', size: 'h-3 w-3', delay: 0 },
-  { x: '83%', y: '25%', size: 'h-2.5 w-2.5', delay: 0.4 },
-  { x: '88%', y: '68%', size: 'h-3 w-3', delay: 0.8 },
-  { x: '50%', y: '91%', size: 'h-2.5 w-2.5', delay: 1.2 },
-  { x: '12%', y: '68%', size: 'h-3 w-3', delay: 1.6 },
-  { x: '17%', y: '25%', size: 'h-2.5 w-2.5', delay: 2 },
 ]
 
 function TheLoop() {
@@ -117,123 +108,9 @@ function TheLoop() {
                 The ring
               </div>
 
-              <div className="absolute bottom-8 left-8 text-[10px] font-medium uppercase tracking-[0.16em] text-[#77766C] dark:text-[#8995A8]">
-                PULSELOOP / RING
-              </div>
-
-              {/* Network graphic */}
-              <div className="relative aspect-square w-full max-w-[400px]">
-
-                <svg
-                  viewBox="0 0 400 400"
-                  className="absolute inset-0 h-full w-full overflow-visible"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle
-                    cx="200"
-                    cy="200"
-                    r="158"
-                    stroke="currentColor"
-                    strokeOpacity="0.12"
-                    strokeDasharray="3 8"
-                  />
-                  <circle
-                    cx="200"
-                    cy="200"
-                    r="112"
-                    stroke="#315BFF"
-                    strokeOpacity="0.22"
-                  />
-                  <circle
-                    cx="200"
-                    cy="200"
-                    r="65"
-                    stroke="#315BFF"
-                    strokeOpacity="0.2"
-                    strokeDasharray="4 6"
-                  />
-
-                  <g
-                    stroke="#315BFF"
-                    strokeWidth="1.4"
-                    strokeOpacity="0.55"
-                  >
-                    <path d="M200 42 L332 100 L354 270 L200 358 L46 270 L68 100 Z" />
-                    <path d="M200 42 L200 200 L332 100" />
-                    <path d="M332 100 L200 200 L354 270" />
-                    <path d="M354 270 L200 200 L200 358" />
-                    <path d="M200 358 L200 200 L46 270" />
-                    <path d="M46 270 L200 200 L68 100" />
-                    <path d="M68 100 L200 200 L200 42" />
-                  </g>
-
-                  <g stroke="#8EA7FF" strokeWidth="1" strokeOpacity="0.7">
-                    <path d="M68 100 L332 100" strokeDasharray="3 6" />
-                    <path d="M46 270 L354 270" strokeDasharray="3 6" />
-                    <path d="M200 42 L200 358" strokeDasharray="3 6" />
-                  </g>
-                </svg>
-
-                {/* Rotating orbit */}
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{
-                    duration: 45,
-                    repeat: Infinity,
-                    ease: 'linear',
-                  }}
-                  className="absolute inset-0"
-                >
-                  {networkNodes.map((node, index) => (
-                    <motion.span
-                      key={index}
-                      animate={{
-                        scale: [1, 1.35, 1],
-                        opacity: [0.65, 1, 0.65],
-                      }}
-                      transition={{
-                        duration: 2.5,
-                        delay: node.delay,
-                        repeat: Infinity,
-                      }}
-                      className={`absolute rounded-full bg-[#315BFF] shadow-[0_0_16px_rgba(49,91,255,0.6)] dark:bg-[#8EA7FF] ${node.size}`}
-                      style={{
-                        left: node.x,
-                        top: node.y,
-                        transform: 'translate(-50%, -50%)',
-                      }}
-                    />
-                  ))}
-                </motion.div>
-
-                {/* Center */}
-                <div className="absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[#315BFF]/25 bg-[#F0E3CE] shadow-[0_15px_60px_rgba(49,91,255,0.15)] dark:bg-[#111827] sm:h-32 sm:w-32">
-                  <Zap
-                    size={27}
-                    className="text-[#315BFF] dark:text-[#8EA7FF]"
-                  />
-                  <span className="mt-2 text-xs font-bold tracking-wide">
-                    PulseLoop
-                  </span>
-                </div>
-
-                {/* Outer nodes */}
-                <div className="absolute left-[3%] top-[23%] flex h-11 w-11 items-center justify-center rounded-2xl border border-[#315BFF]/20 bg-[#F0E3CE] text-[#315BFF] shadow-lg dark:bg-[#1B2638] dark:text-[#8EA7FF]">
-                  <Users size={19} />
-                </div>
-
-                <div className="absolute right-[3%] top-[23%] flex h-11 w-11 items-center justify-center rounded-2xl border border-[#315BFF]/20 bg-[#F0E3CE] text-[#315BFF] shadow-lg dark:bg-[#1B2638] dark:text-[#8EA7FF]">
-                  <Activity size={19} />
-                </div>
-
-                <div className="absolute bottom-[15%] left-[12%] flex h-11 w-11 items-center justify-center rounded-2xl border border-[#315BFF]/20 bg-[#F0E3CE] text-[#315BFF] shadow-lg dark:bg-[#1B2638] dark:text-[#8EA7FF]">
-                  <GitBranch size={19} />
-                </div>
-
-                <div className="absolute bottom-[15%] right-[12%] flex h-11 w-11 items-center justify-center rounded-2xl border border-[#315BFF]/20 bg-[#F0E3CE] text-[#315BFF] shadow-lg dark:bg-[#1B2638] dark:text-[#8EA7FF]">
-                  <Radio size={19} />
-                </div>
+              {/* The real ring, drawn from the member list */}
+              <div className="relative w-full max-w-[400px]">
+                <RingMap />
               </div>
             </div>
 
