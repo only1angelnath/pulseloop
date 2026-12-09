@@ -285,6 +285,11 @@ def test_reminder_text_is_plain_and_bounded():
     assert "- a b c" in text and "and 3 more" in text and text.count("\n- ") == 11
 
 
+def test_reminder_says_checking_in_needs_adena_on_desktop():
+    text = reminder_text(["app"], "https://site.test")
+    assert "https://site.test/members" in text and "desktop browser" in text and "Adena" in text
+
+
 # ---------- the loop that listens to Telegram
 
 def test_poll_loop_links_a_chat_and_remembers_where_it_stopped():

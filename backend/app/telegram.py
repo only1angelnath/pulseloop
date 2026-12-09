@@ -140,7 +140,7 @@ def reminder_text(titles: list[str], site_url: str) -> str:
     lines = ["PulseLoop: time to check in.", "", "Waiting for a check-in today (UTC):"] + [f"- {n}" for n in shown]
     if len(names) > len(shown):
         lines.append(f"- and {len(names) - len(shown)} more")
-    lines += ["", f"Open {site_url}/members and press Check in now.", "Send /stop to stop these reminders."]
+    lines += ["", f"Open {site_url}/members in a desktop browser with the Adena wallet and press Check in now.", "Send /stop to stop these reminders."]
     return "\n".join(lines)
 
 
