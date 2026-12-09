@@ -56,6 +56,20 @@ Deadlines: submissions close 18 Dec 01:00 UTC (02:00 Lagos); aim to submit on 17
 7. Ops: SQLite backups are not automated (two manual copies exist on the VM). Check the Memory Utilization chart weekly (memhold, DEPLOYMENT.md). Back up `~/.config/gno/data` (the gnokey keybase) to a USB or private cloud folder, never in the repo.
 8. After 21 Dec: mainnet (MAINNET.md): new key, path rewrite script, retention targets.
 
+**Queued next (decided at the end of 9 Dec, after the ring map)**
+
+0. First make sure the last deliveries are in: `git log --oneline -6` should show the HANDOFF START HERE commit and a commit like "Home: real ring map in The loop section". If the ring map is missing, apply `install_ringmap.py` (it needs `install_handoff2.py` applied first). Also still needed from Angel: the output of `ls ~/pulseloop/frontend/public` (the dump leaves out images) to decide what favicon and share image exist.
+1. **Colour each ring dot by its Pulse level** (Angel's request). Today `/v1/members` has no level, only `pulse: {vouches, alive}` and `activity`. Plan: add a compact `level: {name, points, known}` to each member in `/v1/members` using `compute_level` in `backend/app/level.py` (the monthly callers come from `stats_for`, the pulse data is already read per member and cached about 10 seconds), with tests and an `api.md` update. In `RingMap.tsx` fill each dot with its level colour (Listed `#9ca3af`, Spark `#f59e0b`, Pulse `#3b82f6`, Beacon `#a78bfa`, Nova `#2dd4bf`, the same as `MemberLevel.tsx` and the card badge), keep the dashed ring for "listed by owner", make the key show the five levels, check dark mode contrast, and fall back to today's look if the backend has no `level` yet (site deployed before backend). Deploy the backend first.
+2. **Make the badge better graphically** (Angel's request). Redesign `badge_svg` in `backend/app/level.py`, both styles (`flat` and `card`). Ideas: a small emblem per level, an accent or gradient, a points bar or ring, a cleaner shape. Constraints: plain SVG only (no scripts, no `href`, no external fonts or images), readable on light and dark pages, same URL and `style` parameter, existing tests in `backend/tests/test_level.py` keep passing (well formed XML, no script, card width 240, level name present). Screenshot all five levels on a light and a dark page before delivering, and show it to Angel.
+3. Batch 3: LICENSE for the public repo, favicon and share image, SCOPE.md (helper realm dropped) and IMPLEMENTATION_PLAN.md status updates, README list of what is not built.
+4. Batch 4: DoraHacks short description, demo video script, update SUBMISSION.md (still the 30 Nov draft), guestbook lines on the site.
+5. Outreach for real members, and send the example realm to Assay's builder if not done.
+
+**Notes for working in the scratch sandbox** (learned on 9 Dec)
+- Rebuild the frontend from the dump in a scratch folder: split the dump on `=== path` lines, create empty placeholder files for every `../images/...` import, `npm install`, then `npx tsc -b`, `npx eslint .` (3 known errors), `npx vite build`.
+- Screenshot checks with Playwright: `vite preview` stops when a tool call ends, so start the server and run the script in the same command. Mock the API with `page.route('**/v1/members', ...)` instead of a mock server. Wait about 1.7 seconds after scrolling to a section, because the page animates it in. To click a dot, use the bounding box of its circle, not of the whole group (the group box includes the label).
+- The home page sections animate on scroll, so a screenshot taken too early looks faded.
+
 **How to work in the next session**
 - Share this file, CLAUDE.md, AGENT.md and a fresh dump (`bash ~/pulseloop-dump.sh`). The five lines its secret scan flags are known false positives: prose in docs that mentions recovery phrases or keys.
 - Deliver files, not zips. Changes to existing files go through a small Python installer with asserted anchors that writes nothing unless every edit matches; give it as one file, run it from `~/Downloads`. State the destination path of every file. One command at a time with a checkpoint. Diagnose before fixing.
