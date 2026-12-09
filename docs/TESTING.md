@@ -6,6 +6,7 @@ cd ~/pulseloop/realm
 (cd ring && gno test .)
 (cd pulse_v2 && gno test .)
 (cd demo/v1/gamma && gno test .)
+(cd example/v1/trustreader && gno test .)
 ```
 Covered: join order and neighbours, re-join updates title, leave, a user account cannot join,
 bad titles rejected, Add and Drop rules (own path only, valid characters, limit of 3), code join beats listing, admin Remove and Restore, only the admin can remove, paging, cap.

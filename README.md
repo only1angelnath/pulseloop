@@ -136,7 +136,7 @@ Another realm can import the pulse realm and read it. In
 | `Alive(path string) bool` | Checked in during the last 30 days |
 | `LastCheckIn(path string) string` | `unixtime<TAB>count`, or empty if it never checked in |
 
-Vouches are stored per member realm path. There is no call for "did this address vouch" and none for the vouches an address has given, so page `VouchList` for the realm, and list the member paths with `ring.List(offset, limit)` in the ring package. A realm holds at most 300 vouches and any wallet can vouch (25 per address), so treat vouches as a community signal, not proof. These reads have not yet been tested from another realm.
+Vouches are stored per member realm path. There is no call for "did this address vouch" and none for the vouches an address has given, so page `VouchList` for the realm, and list the member paths with `ring.List(offset, limit)` in the ring package. A realm holds at most 300 vouches and any wallet can vouch (25 per address), so treat vouches as a community signal, not proof. A working example that imports `pulse/v2` and parses these reads is in `realm/example/v1/trustreader` (tested with `gno test`, not deployed).
 
 ## API
 
@@ -179,6 +179,7 @@ cd pulseloop/realm
 (cd pulse_v2 && gno test .)
 (cd guestbook && gno test .)
 (cd demo/v1/gamma && gno test .)
+(cd example/v1/trustreader && gno test .)
 
 cd ../backend
 python3 -m venv .venv && source .venv/bin/activate
