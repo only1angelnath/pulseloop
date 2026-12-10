@@ -17,7 +17,7 @@ Built for the Gnome Tavern hackathon. Everything below is live on the Onyx testn
 | Pulse realm (vouches, check-ins) | [`pulse/v2`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2) |
 | Guestbook (a real member anyone can sign) | [`guestbook/v1`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1) |
 | Demo members | [Alpha](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha), [Beta](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta), [Gamma](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma) |
-| Web app | https://pulseloop-gno.vercel.app |
+| Web app | https://pulseloop-lit.vercel.app |
 | API | https://pulseloop.duckdns.org/v1/members |
 
 ```bash
@@ -157,7 +157,7 @@ Read-only, JSON, no login. Details and examples: [`docs/api.md`](docs/api.md).
 On a website, use an image:
 
 ```html
-<a href="https://pulseloop-gno.vercel.app/member?path=gno.land/r/YOUR_ADDRESS/myapp"><img src="https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp&amp;style=card" alt="PulseLoop level"></a>
+<a href="https://pulseloop-lit.vercel.app/member?path=gno.land/r/YOUR_ADDRESS/myapp"><img src="https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp&amp;style=card" alt="PulseLoop level"></a>
 ```
 
 The badge shows the realm's Pulse level (Listed, Spark, Pulse, Beacon or Nova), earned from real use, vouches and check-ins. The member page on the site shows how to reach the next level.

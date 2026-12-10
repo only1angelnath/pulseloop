@@ -50,19 +50,19 @@ const shots = {
   code: {
     light: joinLight,
     dark: joinDark,
-    url: 'pulseloop-gno.vercel.app/join',
+    url: 'pulseloop-lit.vercel.app/join',
     alt: 'The Join page showing the generated code for a realm',
   },
   ring: {
     light: loopLight,
     dark: loopDark,
-    url: 'pulseloop-gno.vercel.app/members',
+    url: 'pulseloop-lit.vercel.app/members',
     alt: 'The Members page listing the realms in the loop',
   },
   alive: {
     light: pulseLight,
     dark: pulseDark,
-    url: 'pulseloop-gno.vercel.app/member',
+    url: 'pulseloop-lit.vercel.app/member',
     alt: 'A member page showing vouches and the latest check-in',
   },
 } as const

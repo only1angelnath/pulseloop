@@ -107,7 +107,7 @@ Oracle may reclaim an Always Free VM that is idle for 7 days (CPU 95th percentil
 
 ## Frontend and local setup
 
-- Frontend: Vercel, https://pulseloop-gno.vercel.app. Set `VITE_API_BASE_URL=https://pulseloop.duckdns.org` in the Vercel project. `frontend/vercel.json` rewrites every path to the app.
+- Frontend: Vercel, https://pulseloop-lit.vercel.app. Set `VITE_API_BASE_URL=https://pulseloop.duckdns.org` in the Vercel project. `frontend/vercel.json` rewrites every path to the app.
 - New machine: `git clone`, `npm install` in `frontend`, `python3 -m venv .venv`, `pip install -r backend/requirements.txt`, then a local `backend/.env` with `COLLECT=0` and the live Onyx realm paths. `gno` and `gnokey` install with `go install github.com/gnolang/gno/gnovm/cmd/gno@v1.8.0` (and `.../gno.land/cmd/gnokey@v1.8.0`); they are only needed to test or deploy realms.
 - Server access needs the VM SSH key. If it is lost, add a new public key to `~/.ssh/authorized_keys` on the VM from a machine that still has access.
 - `PULSE_CACHE_SECONDS=10` is recommended on the server so a new vouch shows quickly.

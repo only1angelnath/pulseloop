@@ -8,7 +8,7 @@ Deadlines: submissions close 18 Dec 01:00 UTC (02:00 Lagos); aim to submit on 17
 
 **Live now (Onyx testnet)**
 - Realms: `ring/v1`, `pulse/v2` (current), `pulse/v1` (kept, still counted), `guestbook/v1`, demos Alpha, Beta, Gamma. Paths are in DEPLOYMENT.md. Ring members: Alpha, Beta, Gamma, Guestbook, `test1` (faucet wallet test listing, still to be removed) and Assay (first outside member, listed by its owner).
-- Site https://pulseloop-gno.vercel.app. Backend https://pulseloop.duckdns.org (Oracle VM, Caddy, systemd, one worker). Everything is pushed to `main`; last commit `e471413` (ring dots coloured by level, new badge; backend restarted on the VM, site on Vercel).
+- Site https://pulseloop-lit.vercel.app. Backend https://pulseloop.duckdns.org (Oracle VM, Caddy, systemd, one worker). Everything is pushed to `main`; last commit `e471413` (ring dots coloured by level, new badge; backend restarted on the VM, site on Vercel).
 - Server `.env`: `PULSE_PATH` is `pulse/v2`; `PROJECT_REALMS` is `guestbook/v1,pulse/v1`; `TEAM_ADDRESSES` holds our two test wallets; `PULSE_CACHE_SECONDS=10`; `TELEGRAM_BOT_TOKEN` is set (the first token was pasted into a chat by mistake, revoked in BotFather, and replaced). Copies on the VM: `~/.env.backup-2026-12-08` and `~/pulseloop.db.bak-before-telegram`.
 - Telegram reminders: bot @pulseloop_tgbot, `POST /v1/telegram/link` (api.md section 5), and a "Remind me on Telegram" block in the owner panel on `/members`. The reminder text says checking in needs the Adena wallet in a desktop browser.
 - Commit trail: `4b3d270` owner panel, `53ece4a` pulse/v2, `807f367` site on v2, `5ff5bf4` docs pass, `e9fd21c` Telegram backend, `d3bae51` Telegram button, `8a69b84` START HERE handoff, `1857053` trustreader example realm, `809526b` reminder text line, `2a3435a` retention card and labels (the retention card was replaced by levels), `6b59e9d` Pulse levels and embeddable badge.
@@ -85,7 +85,7 @@ Deadlines: submissions close 18 Dec 01:00 UTC (02:00 Lagos); aim to submit on 17
 
 **Live on Onyx**
 - Realms: `ring/v1`, `pulse/v1`, `guestbook/v1` (a real member) and demos Alpha, Beta, Gamma. Paths are in DEPLOYMENT.md.
-- Backend: https://pulseloop.duckdns.org (Oracle VM, Caddy, systemd). Frontend: https://pulseloop-gno.vercel.app.
+- Backend: https://pulseloop.duckdns.org (Oracle VM, Caddy, systemd). Frontend: https://pulseloop-lit.vercel.app.
 - The site acts through the Adena wallet: vouch, take back a vouch, check in, sign the guestbook, and list an already deployed realm. No redirect to gnoweb. Tested with real Adena on Dec 7. Adena is desktop only for now.
 - Member cards are clickable, the home page uses real screenshots, and the member page reloads quietly after an action.
 - Backend: 44 tests pass (Python 3.14). Last commit before this doc pass: c9a778d.

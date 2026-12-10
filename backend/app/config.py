@@ -34,7 +34,7 @@ class Settings:
     pulse_cache_seconds: float = 60.0
     telegram_token: str = field(default="", repr=False)  # never printed
     telegram_bot: str = "pulseloop_tgbot"
-    site_url: str = "https://pulseloop-gno.vercel.app"
+    site_url: str = "https://pulseloop-lit.vercel.app"
     reminder_hour_utc: int = 8  # 09:00 in Lagos
 
     def project_paths(self) -> list[str]:
@@ -73,6 +73,6 @@ def load_settings() -> Settings:
         pulse_cache_seconds=float(os.environ.get("PULSE_CACHE_SECONDS", "60")),
         telegram_token=os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(),
         telegram_bot=os.environ.get("TELEGRAM_BOT_NAME", "pulseloop_tgbot").strip().lstrip("@"),
-        site_url=os.environ.get("SITE_URL", "https://pulseloop-gno.vercel.app").strip().rstrip("/"),
+        site_url=os.environ.get("SITE_URL", "https://pulseloop-lit.vercel.app").strip().rstrip("/"),
         reminder_hour_utc=max(0, min(23, int(os.environ.get("REMINDER_HOUR_UTC", "8")))),
     )

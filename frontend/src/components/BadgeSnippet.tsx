@@ -4,7 +4,7 @@ import { Check, Copy } from 'lucide-react'
 import { API_BASE_URL } from '../services/api'
 
 const PRODUCTION_API = 'https://pulseloop.duckdns.org'
-const PRODUCTION_SITE = 'https://pulseloop-gno.vercel.app'
+const PRODUCTION_SITE = 'https://pulseloop-lit.vercel.app'
 
 type Style = 'flat' | 'card'
 type Format = 'html' | 'markdown'

@@ -163,7 +163,7 @@ For the join screen, since approval on Onyx can take a while.
 Returns `image/svg+xml`: a plain image for a README or any web page, with the realm's Pulse level and points, or "member" when nothing can be read yet. `style=card` gives a larger card (240 by 84) with the three axes; any other value gives the small one-line badge. Cached for five minutes.
 
 ```html
-<a href="https://pulseloop-gno.vercel.app/member?path=gno.land/r/YOUR_ADDRESS/myapp"><img src="https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp" alt="PulseLoop level"></a>
+<a href="https://pulseloop-lit.vercel.app/member?path=gno.land/r/YOUR_ADDRESS/myapp"><img src="https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp" alt="PulseLoop level"></a>
 ```
 
 ## 5. Telegram reminders: `POST /v1/telegram/link`
