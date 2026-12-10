@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse, Response
 from .chain import ChainClient, ChainError
 from .collector import collect_loop
 from .config import Settings, load_settings
+from .guestbook import fetch_book
 from .indexer import IndexerClient
 from .pulse import Cache, detail
 from .ring import Member, fetch_members, first_paragraph, is_member, neighbours, valid_path
@@ -258,6 +259,18 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
             "pulse": pulse,
             "level": compute_level(ret["monthlyActive"]["count"] if ret else None, pulse),
         }
+
+    @app.get("/v1/guestbook")
+    async def guestbook(request: Request):
+        """The latest lines of the PulseLoop guestbook, newest first."""
+        if not settings.guestbook_path:
+            raise ApiError(404, "guestbook_unavailable", "No guestbook is set up on this server.")
+        chain, cache = request.app.state.chain, request.app.state.pulse_cache
+        try:
+            return await cache.get(("guestbook", settings.guestbook_path),
+                                   lambda: fetch_book(chain, settings.guestbook_path))
+        except ChainError as exc:
+            raise ApiError(502, "chain_unavailable", "The chain cannot be reached right now.") from exc
 
     @app.get("/v1/badge.svg")
     async def badge(request: Request, path: str | None = None, style: str | None = None):

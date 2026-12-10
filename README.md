@@ -149,6 +149,7 @@ Read-only, JSON, no login. Details and examples: [`docs/api.md`](docs/api.md).
 | `GET /v1/status?path=` | Whether a realm path is deployed, waiting for approval, and joined |
 | `GET /v1/network` | PulseLoop's own progress towards the retention targets |
 | `GET /v1/badge.svg?path=` | A level badge for your own website or README (`&style=card` for the larger one) |
+| `GET /v1/guestbook` | The latest lines in the PulseLoop guestbook |
 
 ```markdown
 ![PulseLoop](https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp)

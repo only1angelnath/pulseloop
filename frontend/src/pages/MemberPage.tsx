@@ -26,7 +26,8 @@ import OwnerPanel from '../components/OwnerPanel'
 import MemberLevel from '../components/MemberLevel'
 import type { LevelData } from '../components/MemberLevel'
 import BadgeSnippet from '../components/BadgeSnippet'
-import { kindLabel } from '../services/realm'
+import GuestbookLines from '../components/GuestbookLines'
+import { GUESTBOOK_PATH, kindLabel } from '../services/realm'
 
 interface Neighbour {
   path: string
@@ -531,6 +532,8 @@ function MemberPage() {
           vouchers={member.pulse?.vouches.recent ?? []}
           onChanged={() => setReloadKey((k) => k + 1)}
         />
+
+        {member.path === GUESTBOOK_PATH && <GuestbookLines reloadKey={reloadKey} />}
 
         {/* Network activity */}
 

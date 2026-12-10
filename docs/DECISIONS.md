@@ -39,5 +39,6 @@
 | Dec 9 | Add a share image (`frontend/public/og.png`) and Open Graph and Twitter card tags to `frontend/index.html` | Links to the site show a preview. The image holds no numbers or claims |
 | Dec 9 | The share image is built from the hero (real logo, `floating.png`, Plus Jakarta Sans), and the favicon is a square crop of the P mark (`frontend/public/favicon.png`) | A first drawn share image was rejected. The wide `light.png` has white text, which shrinks to a strip in a tab and disappears on a light tab |
 | Dec 10 | The site domain is `pulseloop-lit.vercel.app` (was `pulseloop-gno.vercel.app`) | Changed by Angel. The server `.env` needs `CORS_ORIGINS` and `SITE_URL` to match it, and the Vercel project needs `VITE_API_BASE_URL=https://pulseloop.duckdns.org`, otherwise the site shows "Failed to fetch" |
+| Dec 10 | The latest guestbook lines are read from the realm's Render output through `GET /v1/guestbook`, and shown on the guestbook's member page | The deployed guestbook only has `Count` and `Render`, and deployed code cannot change. The backend undoes the escaping from `sanitize.InlineText`; the site shows each line as plain text |
 
 Add: date, decision, reason. Do not delete old rows; add a new one that replaces them.

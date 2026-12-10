@@ -36,6 +36,7 @@ class Settings:
     telegram_bot: str = "pulseloop_tgbot"
     site_url: str = "https://pulseloop-lit.vercel.app"
     reminder_hour_utc: int = 8  # 09:00 in Lagos
+    guestbook_path: str = ""  # the guestbook realm, read for /v1/guestbook
 
     def project_paths(self) -> list[str]:
         """The ring first, then our other realms, each once."""
@@ -50,6 +51,18 @@ def _csv(name: str) -> list[str]:
     return [v.strip() for v in os.environ.get(name, "").split(",") if v.strip()]
 
 
+DEFAULT_RING_PATH = "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1"
+
+
+def _guestbook_path() -> str:
+    """GUESTBOOK_PATH, or the guestbook next to the ring (.../ring/v1 -> .../guestbook/v1)."""
+    explicit = os.environ.get("GUESTBOOK_PATH", "").strip()
+    if explicit:
+        return explicit
+    ring = os.environ.get("RING_PATH", DEFAULT_RING_PATH)
+    return ring.removesuffix("/ring/v1") + "/guestbook/v1" if ring.endswith("/ring/v1") else ""
+
+
 def load_settings() -> Settings:
     _load_env_file()
     return Settings(
@@ -57,7 +70,7 @@ def load_settings() -> Settings:
         web_url=os.environ.get("WEB_URL", "https://onyx.testnets.gno.land").rstrip("/"),
         ring_path=os.environ.get(
             "RING_PATH",
-            "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1",
+            DEFAULT_RING_PATH,
         ),
         cors_origins=[o.strip() for o in os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()],
         cache_seconds=float(os.environ.get("CACHE_SECONDS", "15")),
@@ -75,4 +88,5 @@ def load_settings() -> Settings:
         telegram_bot=os.environ.get("TELEGRAM_BOT_NAME", "pulseloop_tgbot").strip().lstrip("@"),
         site_url=os.environ.get("SITE_URL", "https://pulseloop-lit.vercel.app").strip().rstrip("/"),
         reminder_hour_utc=max(0, min(23, int(os.environ.get("REMINDER_HOUR_UTC", "8")))),
+        guestbook_path=_guestbook_path(),
     )

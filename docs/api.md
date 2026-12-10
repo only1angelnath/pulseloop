@@ -181,6 +181,18 @@ Request, JSON: `{ "address": "g1..." }`
 - Anyone can ask for a link for any address, because nothing proves who they are. The reminder goes only to the chat that opened the link. Say this on the site.
 - From about 08:00 UTC (09:00 in Lagos), once per UTC day, the bot looks at the ring realms under each linked address and sends one plain text message if any of them has not checked in that day. If a chat is linked after that hour and a realm is due, the message comes within a minute. `/stop` in the chat removes every link of that chat.
 
+## 6. Guestbook: `GET /v1/guestbook`
+
+The latest lines of the PulseLoop guestbook realm, newest first, for the guestbook's member page. The realm only exposes Count and Render, so the lines are read from its Render output; the escaping the realm adds to the text is undone. Cached for the same short time as the member pages. Show `text` as plain text, never as HTML or markdown.
+
+```json
+{ "path": "gno.land/r/.../pulseloop/guestbook/v1", "count": 12,
+  "lines": [ { "by": "g18utpr...fncf9", "text": "hello from Lagos" } ] }
+```
+
+- `count` is how many lines are in the book. `lines` holds at most the latest 30.
+- `by` is the signer's address in the short form the realm shows.
+
 ## Errors
 
 ```json
@@ -195,5 +207,6 @@ Request, JSON: `{ "address": "g1..." }`
 | 400 | `invalid_address` | `address` is missing or not a Gno address (`/v1/telegram/link`) |
 | 429 | `rate_limited` | Too many link requests, or too many links waiting for this address |
 | 503 | `telegram_unavailable` | Telegram reminders are not switched on on the server |
+| 404 | `guestbook_unavailable` | No guestbook realm is set up on the server (`/v1/guestbook`) |
 
 `/v1/status` never returns `not_member`.
