@@ -18,7 +18,6 @@ import {
 import { api } from '../services/api'
 import { kindLabel } from '../services/realm'
 import OwnerPanel from '../components/OwnerPanel'
-import RetentionLabels from '../components/RetentionLabels'
 
 interface MemberActivity {
   calls30d: number
@@ -40,30 +39,10 @@ interface Member {
   pulse: MemberPulse | null
 }
 
-interface RetentionMetric {
-  count: number
-  month3: number
-  month6: number
-}
-
-interface NetworkRetention {
-  network: string
-  countedSince: string
-  users: RetentionMetric
-  transactions: RetentionMetric
-  monthlyActive: RetentionMetric
-}
-
 interface MembersResponse {
   count: number
   updatedAt: string
   members: Member[]
-}
-
-interface NetworkResponse {
-  network: string
-  realms: string[]
-  retention: NetworkRetention | null
 }
 
 function formatNumber(value: number | undefined) {
@@ -72,7 +51,6 @@ function formatNumber(value: number | undefined) {
 
 function MembersPage() {
   const [members, setMembers] = useState<Member[]>([])
-  const [network, setNetwork] = useState<NetworkResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
@@ -86,17 +64,6 @@ function MembersPage() {
       const response = await api.get<MembersResponse>('/v1/members')
 
       setMembers(response.data.members ?? [])
-
-      // Network statistics are supplementary.
-      // A network request failure should not hide the member directory.
-      try {
-        const networkResponse =
-          await api.get<NetworkResponse>('/v1/network')
-
-        setNetwork(networkResponse.data)
-      } catch {
-        setNetwork(null)
-      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -155,8 +122,6 @@ function MembersPage() {
     setSearch('')
     setActiveCategory('All')
   }
-
-  const retention = network?.retention
 
   return (
     <main className="min-h-screen bg-[#F0E3CE] px-5 pb-24 pt-28 text-[#252B25] transition-colors duration-300 dark:bg-[#111827] dark:text-white sm:px-8 sm:pt-32">
@@ -288,93 +253,6 @@ function MembersPage() {
             </div>
           </div>
         </section>
-
-        {/* Retention metrics */}
-        {retention && (
-          <section className="mb-12">
-            <div className="mb-5">
-              <h2 className="text-xl font-extrabold tracking-tight">
-                Network growth
-              </h2>
-              <p className="mt-1 text-sm text-[#77766C] dark:text-[#8995A8]">
-                Usage progress since {retention.countedSince.slice(0, 10)}
-              </p>
-              <div className="mt-3">
-                <RetentionLabels network={retention.network} />
-              </div>
-            </div>
-
-            <div className="grid gap-3 md:grid-cols-3">
-              {[
-                {
-                  label: 'Unique users',
-                  metric: retention.users,
-                },
-                {
-                  label: 'Transactions',
-                  metric: retention.transactions,
-                },
-                {
-                  label: 'Monthly active users',
-                  metric: retention.monthlyActive,
-                },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-2xl border border-[#252B25]/10 bg-white/45 p-5 dark:border-white/10 dark:bg-white/[0.035]"
-                >
-                  <p className="text-sm font-semibold text-[#77766C] dark:text-[#8995A8]">
-                    {item.label}
-                  </p>
-
-                  <p className="mt-3 text-3xl font-extrabold tabular-nums">
-                    {formatNumber(item.metric.count)}
-                  </p>
-
-                  <div className="mt-4 flex items-center justify-between gap-3 text-xs text-[#77766C] dark:text-[#8995A8]">
-                    <span>3-month target</span>
-                    <span className="font-bold text-[#252B25] dark:text-white">
-                      {formatNumber(item.metric.month3)}
-                    </span>
-                  </div>
-
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#252B25]/10 dark:bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-[#315BFF]"
-                      style={{
-                        width: `${Math.min(
-                          100,
-                          item.metric.month3 > 0
-                            ? (item.metric.count / item.metric.month3) * 100
-                            : 0
-                        )}%`,
-                      }}
-                    />
-                  </div>
-
-                  <div className="mt-3 flex items-center justify-between text-xs text-[#77766C] dark:text-[#8995A8]">
-                    <span>6-month target</span>
-                    <span className="font-bold text-[#252B25] dark:text-white">
-                      {formatNumber(item.metric.month6)}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {!loading && network && !retention && (
-          <div className="mb-12 flex items-start gap-3 rounded-2xl border border-[#315BFF]/15 bg-[#315BFF]/5 p-5">
-            <Activity size={19} className="mt-0.5 shrink-0 text-[#315BFF]" />
-            <div>
-              <p className="text-sm font-bold">Retention figures are unavailable</p>
-              <p className="mt-1 text-xs leading-5 text-[#77766C] dark:text-[#B8BECA]">
-                Retention figures are not available right now. Try refreshing in a moment.
-              </p>
-            </div>
-          </div>
-        )}
 
         {/* Search and filters */}
         <section className="mb-9">
