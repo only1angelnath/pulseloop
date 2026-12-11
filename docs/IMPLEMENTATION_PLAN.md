@@ -32,3 +32,4 @@ Deadline: **18 Dec 2026, 02:00 Lagos** (01:00 UTC). Aim to submit on 17 Dec.
 2. Done: member page (activity, vouches, check-ins and the Pulse level; the per member retention card was replaced by levels on 9 Dec).
 3. Done: the site uses the live API.
 4. Done: join screen.
+5. Done: the explorer on the Members page (the level on every card, filters for kind, level and alive, a sort) and a Remove from the loop button in the owner panel (10 Dec).

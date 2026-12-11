@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import {
@@ -136,53 +136,49 @@ function DashboardPage() {
   const [networkError, setNetworkError] = useState('')
   const [updatedAt, setUpdatedAt] = useState('')
 
-  const loadDashboard = useCallback(async (signal?: AbortSignal) => {
+  const [reloadKey, setReloadKey] = useState(0)
+
+  // The first state change happens after the requests answer, so it is safe in an effect.
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+
+    Promise.allSettled([
+      api.get<MembersResponse>('/v1/members', { signal }),
+      api.get<NetworkResponse>('/v1/network', { signal }),
+    ]).then(([membersResult, networkResult]) => {
+      if (signal.aborted) return
+
+      if (membersResult.status === 'fulfilled') {
+        setMembers(membersResult.value.data.members ?? [])
+        setUpdatedAt(membersResult.value.data.updatedAt ?? '')
+        setMembersError('')
+      } else {
+        setMembersError('Unable to load registered realms. Please try again.')
+      }
+
+      if (networkResult.status === 'fulfilled') {
+        setNetwork(networkResult.value.data)
+        setNetworkError('')
+      } else {
+        setNetworkError('Network statistics are currently unavailable.')
+      }
+
+      setMembersLoading(false)
+      setNetworkLoading(false)
+    })
+
+    return () => controller.abort()
+  }, [reloadKey])
+
+  // The refresh and retry buttons.
+  const loadDashboard = () => {
     setMembersLoading(true)
     setNetworkLoading(true)
     setMembersError('')
     setNetworkError('')
-
-    const membersRequest = api.get<MembersResponse>(
-      '/v1/members',
-      { signal }
-    )
-
-    const networkRequest = api.get<NetworkResponse>(
-      '/v1/network',
-      { signal }
-    )
-
-    const [membersResult, networkResult] = await Promise.allSettled([
-      membersRequest,
-      networkRequest,
-    ])
-
-    if (signal?.aborted) return
-
-    if (membersResult.status === 'fulfilled') {
-      setMembers(membersResult.value.data.members ?? [])
-      setUpdatedAt(membersResult.value.data.updatedAt ?? '')
-    } else {
-      setMembersError('Unable to load registered realms. Please try again.')
-    }
-
-    if (networkResult.status === 'fulfilled') {
-      setNetwork(networkResult.value.data)
-    } else {
-      setNetworkError('Network statistics are currently unavailable.')
-    }
-
-    setMembersLoading(false)
-    setNetworkLoading(false)
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    loadDashboard(controller.signal)
-
-    return () => controller.abort()
-  }, [loadDashboard])
+    setReloadKey((key) => key + 1)
+  }
 
   const totals = useMemo(() => {
     return members.reduce(

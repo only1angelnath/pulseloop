@@ -3,16 +3,22 @@ import { Link } from 'react-router-dom'
 import { Check, Clock, LoaderCircle, TriangleAlert } from 'lucide-react'
 
 import { api } from '../services/api'
-import { nextCheckInAt, PULSE_PATH } from '../services/realm'
+import { nextCheckInAt, PULSE_PATH, RING_IMPORT } from '../services/realm'
 import { explain, useWallet } from '../services/wallet'
 import TelegramReminder from './TelegramReminder'
 
-type Row = { path: string; title: string; last: string | null }
+type Row = { path: string; title: string; kind: string; last: string | null }
 type Outcome = { ok: boolean; text: string }
 type Props = { onChanged?: () => void }
 
 const primary =
   'inline-flex items-center justify-center gap-2 rounded-full bg-[#315BFF] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#2448D8] disabled:cursor-not-allowed disabled:opacity-50'
+
+const danger =
+  'inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'
+
+const quiet =
+  'inline-flex items-center justify-center gap-2 rounded-full border border-[#252B25]/15 px-5 py-2.5 text-xs font-bold transition hover:border-[#315BFF]/40 hover:text-[#315BFF] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:hover:text-[#8EA7FF]'
 
 function left(ms: number): string {
   const total = Math.ceil(ms / 60000)
@@ -29,6 +35,8 @@ function OwnerPanel({ onChanged }: Props) {
   const [busy, setBusy] = useState('')
   const [notes, setNotes] = useState<Record<string, Outcome | undefined>>({})
   const [reload, setReload] = useState(0)
+  const [confirming, setConfirming] = useState('')
+  const [removed, setRemoved] = useState<string[]>([])
 
   const address = wallet.status === 'connected' ? wallet.address : ''
   const prefix = `gno.land/r/${address}/`
@@ -45,7 +53,7 @@ function OwnerPanel({ onChanged }: Props) {
 
     async function load() {
       try {
-        const { data } = await api.get<{ members: { path: string; title: string }[] }>('/v1/members')
+        const { data } = await api.get<{ members: { path: string; title: string; kind: string }[] }>('/v1/members')
         const mine = (data.members ?? []).filter((m) => m.path.startsWith(owned))
         const found = await Promise.all(
           mine.map(async (m): Promise<Row> => {
@@ -53,9 +61,9 @@ function OwnerPanel({ onChanged }: Props) {
               const res = await api.get<{ pulse: { checkIn: { last: string } | null } | null }>(
                 `/v1/member?path=${encodeURIComponent(m.path)}`
               )
-              return { path: m.path, title: m.title, last: res.data.pulse?.checkIn?.last ?? null }
+              return { path: m.path, title: m.title, kind: m.kind, last: res.data.pulse?.checkIn?.last ?? null }
             } catch {
-              return { path: m.path, title: m.title, last: null }
+              return { path: m.path, title: m.title, kind: m.kind, last: null }
             }
           })
         )
@@ -96,6 +104,29 @@ function OwnerPanel({ onChanged }: Props) {
     }
   }
 
+  async function removeFromLoop(row: Row) {
+    setBusy(row.path)
+    setConfirming('')
+    setNotes((prev) => {
+      const next = { ...prev }
+      delete next[row.path]
+      return next
+    })
+    try {
+      await wallet.call(RING_IMPORT, 'Drop', [row.path])
+      setRemoved((prev) => [...prev, row.path])
+      setNotes((prev) => ({ ...prev, [row.path]: { ok: true, text: 'Removed. It leaves the loop in a few seconds.' } }))
+      window.setTimeout(() => {
+        setReload((k) => k + 1)
+        onChanged?.()
+      }, 8000)
+    } catch (e) {
+      setNotes((prev) => ({ ...prev, [row.path]: { ok: false, text: explain(e) } }))
+    } finally {
+      setBusy('')
+    }
+  }
+
   return (
     <section className="my-10">
       <div className="rounded-2xl border border-[#e4d8c5] bg-white/40 p-6 dark:border-white/10 dark:bg-white/[0.03] md:p-8">
@@ -111,6 +142,7 @@ function OwnerPanel({ onChanged }: Props) {
             const remaining = dueAt - now
             const due = remaining <= 0
             const note = notes[row.path]
+            const gone = removed.includes(row.path)
             return (
               <li key={row.path} className="py-4 first:pt-0 last:pb-0">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -134,13 +166,45 @@ function OwnerPanel({ onChanged }: Props) {
                   <button
                     type="button"
                     className={primary}
-                    disabled={busy !== '' || !due}
+                    disabled={busy !== '' || !due || gone}
                     onClick={() => void checkIn(row)}
                   >
                     {busy === row.path && <LoaderCircle size={14} className="animate-spin" />}
                     Check in now
                   </button>
                 </div>
+
+                {!gone && (
+                  <div className="mt-3">
+                    {confirming === row.path ? (
+                      <div className="rounded-xl border border-[#e4d8c5] bg-white/50 p-4 text-xs leading-5 dark:border-white/10 dark:bg-white/[0.04]">
+                        <p>
+                          Remove {row.title} from the loop? Its neighbours will link past it.{' '}
+                          {row.kind === 'listed'
+                            ? 'You can list it again from the Join page.'
+                            : 'It joined with its own code, so it can only come back when that code calls Join again.'}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button type="button" className={danger} disabled={busy !== ''} onClick={() => void removeFromLoop(row)}>
+                            Yes, remove it
+                          </button>
+                          <button type="button" className={quiet} onClick={() => setConfirming('')}>
+                            Keep it
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="text-xs font-bold text-[#77766C] underline-offset-2 hover:text-red-600 hover:underline disabled:opacity-50 dark:text-[#B8BECA] dark:hover:text-red-400"
+                        disabled={busy !== ''}
+                        onClick={() => setConfirming(row.path)}
+                      >
+                        Remove from the loop
+                      </button>
+                    )}
+                  </div>
+                )}
 
                 {note && (
                   <p

@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import {
@@ -16,6 +16,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { api } from '../services/api'
+import { LEVELS, levelStyle } from '../services/levels'
 import { kindLabel } from '../services/realm'
 import OwnerPanel from '../components/OwnerPanel'
 
@@ -29,6 +30,13 @@ interface MemberPulse {
   alive: boolean
 }
 
+interface MemberLevelInfo {
+  name: string
+  points: number
+  max?: number
+  known: boolean
+}
+
 interface Member {
   path: string
   title: string
@@ -37,6 +45,8 @@ interface Member {
   url: string
   activity: MemberActivity | null
   pulse: MemberPulse | null
+  // Missing while the site is newer than the backend.
+  level?: MemberLevelInfo | null
 }
 
 interface MembersResponse {
@@ -49,35 +59,66 @@ function formatNumber(value: number | undefined) {
   return (value ?? 0).toLocaleString()
 }
 
+type SortKey = 'ring' | 'level' | 'calls' | 'vouches' | 'name'
+
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: 'ring', label: 'Ring order' },
+  { key: 'level', label: 'Highest level' },
+  { key: 'calls', label: 'Most calls' },
+  { key: 'vouches', label: 'Most vouches' },
+  { key: 'name', label: 'Name A to Z' },
+]
+
+const chipIdle =
+  'border border-[#252B25]/10 bg-white/35 text-[#666773] hover:border-[#315BFF]/40 hover:text-[#315BFF] dark:border-white/10 dark:bg-white/[0.03] dark:text-[#B8BECA] dark:hover:text-[#8EA7FF]'
+
+// Members that are not scored yet sort below every scored one.
+function levelPoints(member: Member): number {
+  return member.level?.known ? member.level.points : -1
+}
+
 function MembersPage() {
   const [members, setMembers] = useState<Member[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
+  const [activeLevel, setActiveLevel] = useState('All')
+  const [aliveOnly, setAliveOnly] = useState(false)
+  const [sortBy, setSortBy] = useState<SortKey>('ring')
 
-  const loadMembers = useCallback(async () => {
+  const [reloadKey, setReloadKey] = useState(0)
+
+  // The first state change happens after the request answers, so it is safe in an effect.
+  useEffect(() => {
+    let cancelled = false
+
+    api
+      .get<MembersResponse>('/v1/members')
+      .then((response) => {
+        if (cancelled) return
+        setMembers(response.data.members ?? [])
+        setError('')
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return
+        setError(err instanceof Error ? err.message : 'Unable to load members. Please try again.')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [reloadKey])
+
+  // The retry button.
+  function loadMembers() {
     setLoading(true)
     setError('')
-
-    try {
-      const response = await api.get<MembersResponse>('/v1/members')
-
-      setMembers(response.data.members ?? [])
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to load members. Please try again.'
-      )
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    loadMembers()
-  }, [loadMembers])
+    setReloadKey((key) => key + 1)
+  }
 
   const categories = useMemo(() => {
     const unique = Array.from(
@@ -94,10 +135,10 @@ function MembersPage() {
   const filteredMembers = useMemo(() => {
     const query = search.trim().toLowerCase()
 
-    return members.filter((member) => {
-      const matchesCategory =
-        activeCategory === 'All' ||
-        member.kind === activeCategory
+    const shown = members.filter((member) => {
+      const matchesCategory = activeCategory === 'All' || member.kind === activeCategory
+      const matchesLevel = activeLevel === 'All' || member.level?.name === activeLevel
+      const matchesAlive = !aliveOnly || member.pulse?.alive === true
 
       const matchesSearch =
         !query ||
@@ -105,9 +146,18 @@ function MembersPage() {
         member.kind?.toLowerCase().includes(query) ||
         member.path?.toLowerCase().includes(query)
 
-      return matchesCategory && matchesSearch
+      return matchesCategory && matchesLevel && matchesAlive && matchesSearch
     })
-  }, [members, search, activeCategory])
+
+    // Array.sort is stable, so members that tie keep the ring order.
+    const byName = (member: Member) => (member.title || member.path).toLowerCase()
+    if (sortBy === 'level') shown.sort((a, b) => levelPoints(b) - levelPoints(a))
+    if (sortBy === 'calls') shown.sort((a, b) => (b.activity?.calls30d ?? 0) - (a.activity?.calls30d ?? 0))
+    if (sortBy === 'vouches') shown.sort((a, b) => (b.pulse?.vouches ?? 0) - (a.pulse?.vouches ?? 0))
+    if (sortBy === 'name') shown.sort((a, b) => byName(a).localeCompare(byName(b)))
+
+    return shown
+  }, [members, search, activeCategory, activeLevel, aliveOnly, sortBy])
 
   const aliveMembers = members.filter(
     (member) => member.pulse?.alive
@@ -118,9 +168,13 @@ function MembersPage() {
     0
   )
 
+  const filtersActive = search !== '' || activeCategory !== 'All' || activeLevel !== 'All' || aliveOnly
+
   function clearSearch() {
     setSearch('')
     setActiveCategory('All')
+    setActiveLevel('All')
+    setAliveOnly(false)
   }
 
   return (
@@ -305,6 +359,49 @@ function MembersPage() {
               </button>
             ))}
           </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setAliveOnly((value) => !value)}
+              aria-pressed={aliveOnly}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition ${
+                aliveOnly ? 'bg-emerald-600 text-white' : chipIdle
+              }`}
+            >
+              <HeartPulse size={14} />
+              Alive only
+            </button>
+
+            {LEVELS.map((level) => (
+              <button
+                key={level.name}
+                type="button"
+                onClick={() => setActiveLevel(activeLevel === level.name ? 'All' : level.name)}
+                aria-pressed={activeLevel === level.name}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition ${
+                  activeLevel === level.name ? 'bg-[#315BFF] text-white' : chipIdle
+                }`}
+              >
+                <span className={`h-2 w-2 rounded-full ${level.swatch}`} />
+                {level.name}
+              </button>
+            ))}
+
+            <label className="ml-auto flex items-center gap-2 text-xs font-bold text-[#666773] dark:text-[#B8BECA]">
+              Sort by
+              <select
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value as SortKey)}
+                className="h-10 rounded-full border border-[#252B25]/10 bg-white/55 px-4 text-xs font-bold text-[#252B25] outline-none transition focus:border-[#315BFF] dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:[color-scheme:dark]"
+              >
+                {SORTS.map((sort) => (
+                  <option key={sort.key} value={sort.key}>
+                    {sort.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </section>
 
         {/* Results heading */}
@@ -317,7 +414,7 @@ function MembersPage() {
                 } found`}
           </p>
 
-          {(search || activeCategory !== 'All') && (
+          {filtersActive && (
             <button
               onClick={clearSearch}
               className="text-xs font-bold text-[#315BFF] hover:underline"
@@ -387,7 +484,7 @@ function MembersPage() {
                 : 'Try another search or clear your filters to see more members.'}
             </p>
 
-            {(search || activeCategory !== 'All') && (
+            {filtersActive && (
               <button
                 onClick={clearSearch}
                 className="mt-5 text-sm font-bold text-[#315BFF] hover:underline"
@@ -417,11 +514,29 @@ function MembersPage() {
                     <Globe2 size={22} />
                   </div>
 
-                  {member.kind && (
-                    <span className="max-w-[55%] truncate rounded-full bg-[#315BFF]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#315BFF] dark:text-[#8EA7FF]">
-                      {kindLabel(member.kind)}
-                    </span>
-                  )}
+                  <div className="flex max-w-[62%] flex-col items-end gap-1.5">
+                    {member.level && (
+                      <span
+                        title={
+                          member.level.known
+                            ? `${member.level.points} of ${member.level.max ?? 9} points`
+                            : 'Not scored yet'
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded-full border border-[#252B25]/10 px-3 py-1.5 text-[10px] font-bold dark:border-white/10 ${levelStyle(member.level.name).text}`}
+                      >
+                        <span className={`h-2 w-2 rounded-full ${levelStyle(member.level.name).swatch}`} />
+                        {member.level.known
+                          ? `${member.level.name} · ${member.level.points}/${member.level.max ?? 9}`
+                          : 'Not scored yet'}
+                      </span>
+                    )}
+
+                    {member.kind && (
+                      <span className="max-w-full truncate rounded-full bg-[#315BFF]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#315BFF] dark:text-[#8EA7FF]">
+                        {kindLabel(member.kind)}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <h2 className="text-lg font-extrabold tracking-tight">

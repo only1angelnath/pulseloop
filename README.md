@@ -225,7 +225,7 @@ Known gaps in this version:
 - Rotating neighbours. A member's previous and next are fixed by its place in the ring order.
 - A way to change or share the admin role. It is fixed to one address.
 - Moderation beyond admin removal. The admin can remove and restore members, and that is all.
-- Leaving, rejoining and unlisting from the web app. Do these by calling your realm or the ring directly (see "Add your realm").
+- Rejoining a realm that joined with its own code from the web app. Call `Join` from its code again. Listed realms can be listed again on the Join page.
 - Unlinking Telegram from the web app. Send `/stop` to the bot instead.
 - On-chain snapshots of metrics.
 - A mobile wallet. Adena is desktop only.

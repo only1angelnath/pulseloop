@@ -43,7 +43,7 @@ function TelegramReminder({ address }: { address: string }) {
       <p className="mt-2 text-sm leading-6 text-[#77766C] dark:text-[#B8BECA]">
         Get one message a day, around 08:00 UTC (09:00 in Lagos), when a realm of yours has not checked in yet. Anyone
         can ask for a link for any address, but the reminders go only to the chat that opens the link. Checking in
-        still needs the Adena wallet in a desktop browser. Send /stop in the chat to stop.
+        still needs the Adena wallet in a desktop browser. Send /stop in the chat to stop. If this chat is already linked, the bot tells you so and nothing changes.
       </p>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">

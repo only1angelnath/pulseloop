@@ -37,7 +37,7 @@ Deadlines: submissions close 18 Dec 01:00 UTC (02:00 Lagos); aim to submit on 17
 | Backend tests: 73 passed before levels on this PC (Python 3.14) and on the VM (3.12); 85 with levels in a scratch copy | pytest |
 | `trustreader` example realm reads pulse/v2 from another realm | `gno test` passed on this PC |
 | Levels and badge installed, deployed, site and badge working | Angel confirmed on 9 Dec |
-| Frontend: tsc clean, build clean, 3 known lint errors (Navbar, DashboardPage, MembersPage), no new ones | scratch copy |
+| Frontend: tsc clean, build clean, lint clean (the 3 old errors were fixed in Batch 5, 10 Dec) | scratch copy |
 
 **Not checked yet**
 - A check-in on v2 after 00:00 UTC on a later day is accepted on chain with the count going up (only unit tests so far).
@@ -53,7 +53,7 @@ Deadlines: submissions close 18 Dec 01:00 UTC (02:00 Lagos); aim to submit on 17
 3. Batch 4, PART DONE (10 Dec): `docs/SUBMISSION.md` rewritten against the Gnome Tavern criteria (form text, short description, criteria evidence, demo video script, pre-submit checklist). Guestbook lines on the site are done (10 Dec): `GET /v1/guestbook` reads the realm's Render output, and the guestbook member page shows the latest lines. Still to do: record the video by about 15 Dec and add its link. On the server, `git pull` and restart `pulseloop` so the endpoint exists; `GUESTBOOK_PATH` is optional.
 4. Outreach for real members. `/v1/network` shows 0 outside users and 0 outside transactions apart from Assay. One Month 3 criterion needs another project to use PulseLoop; Assay's builder (Mubaraak) reading vouch counts is the best evidence, so send him the example (`realm/example/v1/trustreader`) if not done. We never fund wallets.
 5. Run the TESTING.md checks before submitting: join steps from a fresh address, every README link logged out, displayed numbers against the chain for one member.
-6. Other site gaps: leave, rejoin and unlist from the site, unlinking Telegram from the site (today only `/stop`; the block still says "Remind me on Telegram" for an already linked chat), the known `npm run lint` errors.
+6. Done 10 Dec (Batch 5): Remove from the loop in the owner panel, the Members page explorer (level chips, kind, level and alive filters, a sort), the 3 lint errors, the Telegram block wording. Not built on purpose: unlinking Telegram from the site (nothing proves who owns an address; `/stop` in the chat works) and rejoining a code-joined realm from the site (needs its own code).
 7. Ops: SQLite backups are not automated (two manual copies exist on the VM). Check the Memory Utilization chart weekly (memhold, DEPLOYMENT.md). Back up `~/.config/gno/data` (the gnokey keybase) to a USB or private cloud folder, never in the repo.
 8. After 21 Dec: mainnet (MAINNET.md): new key, path rewrite script, retention targets.
 
@@ -67,7 +67,7 @@ Deadlines: submissions close 18 Dec 01:00 UTC (02:00 Lagos); aim to submit on 17
 5. Outreach for real members, and send the example realm to Assay's builder if not done.
 
 **Notes for working in the scratch sandbox** (learned on 9 Dec)
-- Rebuild the frontend from the dump in a scratch folder: split the dump on `=== path` lines, create empty placeholder files for every `../images/...` import, `npm install`, then `npx tsc -b`, `npx eslint .` (3 known errors), `npx vite build`.
+- Rebuild the frontend from the dump in a scratch folder: split the dump on `=== path` lines, create empty placeholder files for every `../images/...` import, `npm install`, then `npx tsc -b`, `npx eslint .` (clean), `npx vite build`.
 - Screenshot checks with Playwright: `vite preview` stops when a tool call ends, so start the server and run the script in the same command. Mock the API with `page.route('**/v1/members', ...)` instead of a mock server. Wait about 1.7 seconds after scrolling to a section, because the page animates it in. To click a dot, use the bounding box of its circle, not of the whole group (the group box includes the label).
 - The home page sections animate on scroll, so a screenshot taken too early looks faded.
 

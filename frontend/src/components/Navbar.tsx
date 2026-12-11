@@ -66,10 +66,7 @@ function Navbar() {
   }
 
   useEffect(() => {
-    if (location.pathname !== '/') {
-      setActiveSection('')
-      return
-    }
+    if (location.pathname !== '/') return
 
     const state = location.state as { scrollTo?: string } | null
     const targetId = state?.scrollTo
@@ -135,7 +132,7 @@ function Navbar() {
 
   const closeMenu = () => setMenuOpen(false)
   const currentLogo = theme === 'dark' ? logoDark : logoLight
-  const isActive = (id: string) => activeSection === id
+  const isActive = (id: string) => location.pathname === '/' && activeSection === id
   const isDashboard = location.pathname === '/dashboard'
 
   return (

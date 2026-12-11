@@ -104,7 +104,7 @@ Say plainly that the numbers are testnet numbers. Do not claim users we do not h
 - [ ] `/v1/network` and the site load with no console errors
 - [ ] Repo is public, `LICENSE` is in the root, the README links the live site
 - [ ] The demo video link opens when logged out
-- [ ] Optional: the 3 known `npm run lint` errors, so a judge who runs it sees none
+- [ ] `npm run lint` and `npx tsc -b` are clean in `frontend` (the 3 old lint errors were fixed on Dec 10)
 - [ ] Re-read the DoraHacks page for changes
 
 ## Retention criteria (judged at month 3 and month 6)
