@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Check, Copy, LoaderCircle, TriangleAlert, Wallet } from 'lucide-react'
 
+import { NETWORK } from '../services/network'
 import { FAUCET_URL, GUESTBOOK_PATH, PULSE_PATH } from '../services/realm'
 import { ADENA_URL, explain, ownerOf, shortAddress, useWallet } from '../services/wallet'
 
@@ -152,25 +153,30 @@ function ActionPanel({ path, title, vouchers = [], onChanged }: Props) {
 
         <p className={`mt-2 text-sm leading-6 ${muted}`}>
           {connected
-            ? 'Adena will ask you to approve each action. Everything runs on the Onyx testnet.'
-            : 'Connect Adena to act on this page. It switches to the Onyx testnet for you.'}
+            ? `Adena will ask you to approve each action. Everything runs on the ${NETWORK.label}.`
+            : `Connect Adena to act on this page. It switches to the ${NETWORK.label} for you.`}
         </p>
 
         {lowBalance && (
           <div className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm leading-6">
-            <p className="font-semibold">Your account has little testnet GNOT.</p>
+            <p className="font-semibold">
+              {NETWORK.isTestnet ? 'Your account has little testnet GNOT.' : 'Your account has little GNOT.'}
+            </p>
             <p className={muted}>
-              Each action costs a small amount of it. Copy your address and ask the faucet for some, then come
-              back to this tab.
+              {FAUCET_URL
+                ? 'Each action costs a small amount of it. Copy your address and ask the faucet for some, then come back to this tab.'
+                : 'Each action costs a small amount of it. Copy your address, send some GNOT to it, then come back to this tab.'}
             </p>
             <div className="mt-3 flex flex-wrap gap-3">
               <button type="button" onClick={copyAddress} className={quiet}>
                 {copied ? <Check size={14} /> : <Copy size={14} />}
                 {copied ? 'Copied' : 'Copy my address'}
               </button>
-              <a href={FAUCET_URL} target="_blank" rel="noopener noreferrer" className={primary}>
-                Open the faucet
-              </a>
+              {FAUCET_URL && (
+                <a href={FAUCET_URL} target="_blank" rel="noopener noreferrer" className={primary}>
+                  Open the faucet
+                </a>
+              )}
             </div>
           </div>
         )}
@@ -286,12 +292,17 @@ function ActionPanel({ path, title, vouchers = [], onChanged }: Props) {
         )}
 
         <p className={`mt-6 text-xs leading-5 ${muted}`}>
-          A vouch is a community signal, not proof of trust, because any wallet can give one. Testnet GNOT has no
-          value; you can get some from{' '}
-          <a href={FAUCET_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
-            faucet.gno.land
-          </a>
-          .
+          A vouch is a community signal, not proof of trust, because any wallet can give one.
+          {FAUCET_URL && (
+            <>
+              {' '}
+              Testnet GNOT has no value; you can get some from{' '}
+              <a href={FAUCET_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                faucet.gno.land
+              </a>
+              .
+            </>
+          )}
         </p>
       </div>
     </section>

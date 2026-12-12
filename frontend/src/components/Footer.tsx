@@ -11,6 +11,8 @@ import {
 } from 'lucide-react'
 
 import logoLight from '../images/dark.png'
+import { NETWORK } from '../services/network'
+import { RING_IMPORT, realmLink } from '../services/realm'
 import logoDark from '../images/light.png'
 
 const footerLinks = {
@@ -196,7 +198,7 @@ function Footer() {
             </h3>
 
             <p className="mb-5 max-w-[220px] text-sm leading-6 text-[#77766C] dark:text-[#AEB7C7]">
-              Open source, and live on the Onyx testnet.
+              Open source, and live on the {NETWORK.label}.
             </p>
 
             <div className="flex items-center gap-3">
@@ -211,7 +213,7 @@ function Footer() {
               </a>
 
               <a
-                href="https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1"
+                href={realmLink(RING_IMPORT)}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="PulseLoop ring on gnoweb"

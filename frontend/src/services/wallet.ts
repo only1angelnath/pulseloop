@@ -2,9 +2,11 @@
 // so people can act without leaving PulseLoop. Docs: https://docs.adena.app/integrations
 import { createContext, useContext } from 'react'
 
-export const CHAIN_ID = 'onyx-1'
-export const RPC_URL = 'https://rpc.onyx.testnets.gno.land:443'
-export const CHAIN_NAME = 'Gno.land Onyx'
+import { NETWORK } from './network'
+
+export const CHAIN_ID = NETWORK.chainId
+export const RPC_URL = NETWORK.rpcUrl
+export const CHAIN_NAME = NETWORK.chainName
 export const SITE_NAME = 'PulseLoop'
 export const REMEMBER_KEY = 'pulseloop-wallet'
 
@@ -117,7 +119,7 @@ function parseBalance(coins: unknown): number | null {
   return Number.isFinite(amount) ? amount / 1_000_000 : null
 }
 
-export async function ensureOnyx(adena: AdenaApi) {
+export async function ensureNetwork(adena: AdenaApi) {
   try {
     await adena.AddNetwork({ chainId: CHAIN_ID, chainName: CHAIN_NAME, rpcUrl: RPC_URL })
   } catch (e) {

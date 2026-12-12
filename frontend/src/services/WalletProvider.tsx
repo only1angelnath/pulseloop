@@ -8,7 +8,7 @@ import {
   WalletContext,
   WalletError,
   asFailure,
-  ensureOnyx,
+  ensureNetwork,
   readAccount,
   toFailure,
   type AdenaResult,
@@ -79,7 +79,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       }
       let account = await readAccount(adena)
       if (account.chainId !== CHAIN_ID) {
-        await ensureOnyx(adena)
+        await ensureNetwork(adena)
         account = await readAccount(adena)
       }
       apply(account)
@@ -128,7 +128,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       if (!adena) throw new WalletError('NOT_INSTALLED', 'Adena is not installed in this browser.')
       // Use whichever account is selected in Adena right now.
       const account = await readAccount(adena)
-      if (account.chainId !== CHAIN_ID) await ensureOnyx(adena)
+      if (account.chainId !== CHAIN_ID) await ensureNetwork(adena)
       if (account.address !== address) apply(account)
 
       let res: AdenaResult

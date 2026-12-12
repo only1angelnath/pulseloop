@@ -1,11 +1,12 @@
 // Shared helpers for links to the chain and for how a member's kind is shown.
+import { NETWORK } from './network'
 
 export const NAMESPACE = 'gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop'
 export const RING_IMPORT = `${NAMESPACE}/ring/v1`
 export const PULSE_PATH = `${NAMESPACE}/pulse/v2`
-export const GNOWEB = 'https://onyx.testnets.gno.land'
+export const GNOWEB = NETWORK.gnowebUrl
 export const GUESTBOOK_PATH = `${NAMESPACE}/guestbook/v1`
-export const FAUCET_URL = 'https://faucet.gno.land'
+export const FAUCET_URL: string | null = NETWORK.faucetUrl
 // pulse/v2 allows one check-in per UTC calendar day, so the next one opens at the next 00:00 UTC.
 const DAY_MS = 24 * 60 * 60 * 1000
 export function nextCheckInAt(lastMs: number): number {

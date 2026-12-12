@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import { NETWORK } from '../services/network'
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -25,7 +26,7 @@ const faqs = [
     category: 'Membership',
     question: 'How do I join PulseLoop?',
     answer:
-      'Open the Join page, enter your realm path, and copy the code it gives you into your realm. Deploy the realm and the page shows when it is in the loop. It currently runs on the Onyx testnet.',
+      `Open the Join page, enter your realm path, and copy the code it gives you into your realm. Deploy the realm and the page shows when it is in the loop. It currently runs on the ${NETWORK.label}.`,
   },
   {
     category: 'Features',
@@ -49,7 +50,7 @@ const faqs = [
     category: 'Getting started',
     question: 'Do I need technical knowledge?',
     answer:
-      'Yes, a little. You need a Gno realm, a wallet with a small amount of test coins from the faucet, and you paste a few lines of Go-like code. The Join page generates the code for you.',
+      `Yes, a little. You need a Gno realm, a wallet with a small amount of ${NETWORK.isTestnet ? 'test coins from the faucet' : 'GNOT'}, and you paste a few lines of Go-like code. The Join page generates the code for you.`,
   },
 ]
 
