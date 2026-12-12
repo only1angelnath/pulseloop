@@ -37,6 +37,8 @@ class Settings:
     site_url: str = "https://pulseloop-lit.vercel.app"
     reminder_hour_utc: int = 8  # 09:00 in Lagos
     guestbook_path: str = ""  # the guestbook realm, read for /v1/guestbook
+    stale_seconds: float = 0.0  # how long an expired answer may still be served while it refreshes
+    warm_seconds: float = 0.0  # how often the background refresh runs (0 = off)
 
     def project_paths(self) -> list[str]:
         """The ring first, then our other realms, each once."""
@@ -89,4 +91,6 @@ def load_settings() -> Settings:
         site_url=os.environ.get("SITE_URL", "https://pulseloop-lit.vercel.app").strip().rstrip("/"),
         reminder_hour_utc=max(0, min(23, int(os.environ.get("REMINDER_HOUR_UTC", "8")))),
         guestbook_path=_guestbook_path(),
+        stale_seconds=max(0.0, float(os.environ.get("STALE_SECONDS", "600"))),
+        warm_seconds=max(0.0, float(os.environ.get("WARM_SECONDS", "10"))),
     )

@@ -42,7 +42,7 @@ every member would have to redeploy to move to it. The ring is frozen for recrui
   - Descriptions come from the first paragraph of each member's page.
 - **Retention tracker:** computed from the same call data. It needs full history from
   `countedSince`, not only the last 30 days, and excludes the realm's deployer and our team's wallets.
-- **Pulse reader:** reads vouches and check-ins from the pulse realm with the same query calls, cached about a minute. If it fails, `pulse` is `null` and the rest still works.
+- **Pulse reader:** reads vouches and check-ins from the pulse realm with the same query calls, kept fresh by a background refresh (about every ten seconds), so a page does not wait for the chain. If it fails, `pulse` is `null` and the rest still works.
 - **Store:** SQLite.
 - **Frontend:** React and Vite. Reads the API. People act on chain from the site through the Adena wallet (`services/wallet.ts`, `ActionPanel`): vouch, unvouch, check in, sign the guestbook, and `ring.Add` for an already deployed realm. Adena is desktop only for now.
 - **Planned:** a Telegram reminder bot in the backend (see DECISIONS.md, Dec 7). The backend is read only today; the bot adds one small table and one POST endpoint. `pulse/v2` (check in once per UTC day) is built and live.

@@ -1,8 +1,10 @@
 """PulseLoop API. See docs/api.md for the contract."""
 import asyncio
+import logging
 import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from types import SimpleNamespace
 
 import httpx
 from fastapi import FastAPI, Request
@@ -23,29 +25,52 @@ from .telegram import (TOKEN_SECONDS, LinkLimit, RateLimiter, TelegramClient, cr
                        reminder_loop, valid_address)
 
 
+log = logging.getLogger("pulseloop")
+
+DESCRIPTION_SECONDS = 300.0  # a member's own page rarely changes, so it is read less often than vouches
+
+
 class ApiError(Exception):
     def __init__(self, status: int, code: str, message: str):
         self.status, self.code, self.message = status, code, message
 
 
 class MembersCache:
-    """Keeps the last good member list; serves it if the chain is down."""
+    """Keeps the last good member list; serves it if the chain is down.
 
-    def __init__(self, ttl: float):
+    With `stale` set, a list that has just expired is still served at once while one refresh runs in the
+    background."""
+
+    def __init__(self, ttl: float, stale: float = 0.0):
         self.ttl = ttl
+        self.stale = stale
         self.members: list[Member] | None = None
         self.fetched_at = 0.0
+        self.refresh: asyncio.Task | None = None
 
-    async def get(self, chain: ChainClient, ring_path: str) -> list[Member]:
-        now = time.monotonic()
-        if self.members is not None and now - self.fetched_at < self.ttl:
-            return self.members
+    async def _fetch(self, chain: ChainClient, ring_path: str) -> None:
         try:
             self.members = await fetch_members(chain, ring_path)
-            self.fetched_at = now
+            self.fetched_at = time.monotonic()
         except ChainError:
             if self.members is None:
                 raise
+
+    def _start(self, chain: ChainClient, ring_path: str) -> asyncio.Task:
+        if self.refresh is None or self.refresh.done():
+            self.refresh = asyncio.ensure_future(self._fetch(chain, ring_path))
+            self.refresh.add_done_callback(lambda done: done.cancelled() or done.exception())
+        return self.refresh
+
+    async def get(self, chain: ChainClient, ring_path: str) -> list[Member]:
+        if self.members is not None:
+            age = time.monotonic() - self.fetched_at
+            if age < self.ttl:
+                return self.members
+            if age < self.ttl + self.stale:
+                self._start(chain, ring_path)
+                return self.members
+        await asyncio.shield(self._start(chain, ring_path))
         return self.members
 
 
@@ -57,11 +82,23 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
     async def lifespan(app: FastAPI):
         client = httpx.AsyncClient(timeout=10, transport=transport)
         app.state.chain = ChainClient(settings.rpc_url, client)
-        app.state.cache = MembersCache(settings.cache_seconds)
+        app.state.cache = MembersCache(settings.cache_seconds, settings.stale_seconds)
         app.state.store = Store(settings.db_path)
-        app.state.pulse_cache = Cache(settings.pulse_cache_seconds)
+        app.state.pulse_cache = Cache(settings.pulse_cache_seconds, settings.stale_seconds)
         tg_http = httpx.AsyncClient(timeout=10, transport=tg_transport) if settings.telegram_token else None
         app.state.tg = TelegramClient(settings.telegram_token, tg_http) if tg_http else None
+        async def warm_loop() -> None:
+            """Keeps what the pages need in the caches, so a visitor does not wait for the chain."""
+            shim = SimpleNamespace(app=app)  # the helpers below only read request.app.state
+            while True:
+                try:
+                    found = await app.state.cache.get(app.state.chain, settings.ring_path)
+                    await asyncio.gather(pulse_details(shim, found), descriptions(shim, found))
+                except Exception:  # a failed round just waits for the next one
+                    log.warning("cache warm-up failed", exc_info=True)
+                await asyncio.sleep(settings.warm_seconds)
+
+        warm = asyncio.create_task(warm_loop()) if settings.warm_seconds > 0 else None
         task, tg_tasks = None, []
         if settings.collect_enabled:
             async def paths() -> list[str]:
@@ -82,6 +119,8 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
                     tg_tasks.append(asyncio.create_task(reminder_loop(
                         settings, app.state.store, app.state.chain, ring_members, app.state.tg)))
         yield
+        if warm:
+            warm.cancel()
         if task:
             task.cancel()
         for t in tg_tasks:
@@ -160,7 +199,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
             except ChainError:
                 return None
 
-        return await cache.get(("description", m.path), load)
+        return await cache.get(("description", m.path), load, ttl=DESCRIPTION_SECONDS)
 
     async def descriptions(request: Request, found: list[Member]) -> dict:
         limit = asyncio.Semaphore(8)
@@ -214,8 +253,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
     @app.get("/v1/members")
     async def members(request: Request):
         found = await members_or_502(request)
-        pulses = await pulse_details(request, found)
-        texts = await descriptions(request, found)
+        pulses, texts = await asyncio.gather(pulse_details(request, found), descriptions(request, found))
 
         def row(m: Member) -> dict:
             act, ret, _ = stats_for(request, m.path)

@@ -45,6 +45,7 @@ Deadlines: submissions close 18 Dec 01:00 UTC (02:00 Lagos); aim to submit on 17
 - The level card and badge against real data for Assay and for a realm with real outside callers; dark mode on a real device.
 - The member page and badge on a phone. Adena is desktop only.
 - Frontend component tests are not in the repo.
+- The speed fix (11 Dec): re-run the timing check (`/healthz`, `/v1/members`, `/v1/member`, then again after 70 s). Before it, a cold `/v1/members` took about 31 s; `/healthz` takes 0.7 to 0.9 s from Lagos, which is the network and not the backend.
 - The new favicon on a real light and a real dark browser tab. (The share image was checked in a browser and in Telegram on 9 Dec.)
 
 **Open, in order (batches agreed on 9 Dec, John can refine the frontend later)**

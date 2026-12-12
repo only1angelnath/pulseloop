@@ -1,4 +1,5 @@
 """Reads the PulseLoop pulse realm: vouches and check-ins."""
+import asyncio
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -85,17 +86,47 @@ async def detail(chain: ChainClient, pulse_path: str, path: str, owners: set[str
 
 
 class Cache:
-    """Keeps answers for a while, so a busy page does not turn into many chain queries."""
+    """Keeps answers for a while, so a busy page does not turn into many chain queries.
 
-    def __init__(self, ttl: float):
+    Two requests for the same answer at the same time share one load. With `stale` set, an answer that has
+    just expired is still served at once (up to `stale` seconds longer) while one refresh runs in the
+    background, so a visitor does not wait for the chain after the first load. A refresh that fails keeps
+    the old answer."""
+
+    def __init__(self, ttl: float, stale: float = 0.0):
         self.ttl = ttl
+        self.stale = stale
         self.items: dict = {}
+        self.loading: dict = {}
 
-    async def get(self, key, load):
-        now = time.monotonic()
+    async def get(self, key, load, ttl: float | None = None):
+        ttl = self.ttl if ttl is None else ttl
         hit = self.items.get(key)
-        if hit is not None and now - hit[0] < self.ttl:
-            return hit[1]
+        if hit is not None:
+            age = time.monotonic() - hit[0]
+            if age < ttl:
+                return hit[1]
+            if age < ttl + self.stale:
+                self._load(key, load)  # refresh in the background; this request does not wait
+                return hit[1]
+        # shield: a visitor who goes away must not cancel the load that others are waiting for
+        return await asyncio.shield(self._load(key, load))
+
+    def _load(self, key, load) -> asyncio.Task:
+        task = self.loading.get(key)
+        if task is None or task.done():
+            task = asyncio.ensure_future(self._fill(key, load))
+            self.loading[key] = task
+            task.add_done_callback(lambda done, key=key: self._finished(key, done))
+        return task
+
+    async def _fill(self, key, load):
         value = await load()
-        self.items[key] = (now, value)
+        self.items[key] = (time.monotonic(), value)
         return value
+
+    def _finished(self, key, task) -> None:
+        if self.loading.get(key) is task:
+            del self.loading[key]
+        if not task.cancelled():
+            task.exception()  # marks it as seen; the requests waiting on it get the error themselves

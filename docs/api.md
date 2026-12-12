@@ -44,7 +44,7 @@ Members are listed in ring order. Each links to the one before and after it, and
 
 `kind` is `code` (the realm joined itself) or `listed` (its owner added it; it shows no neighbour links). Show listed members differently.
 
-`description` is the first paragraph of the member's own page (up to 280 characters), read from the chain and cached for about a minute. It is `null` for listed members and when the page cannot be read. Show a neutral line then, never made-up text.
+`description` is the first paragraph of the member's own page (up to 280 characters), read from the chain and kept for up to five minutes. It is `null` for listed members and when the page cannot be read. Show a neutral line then, never made-up text.
 
 `activity` is `null` when stats are not available. The ring map must work without it.
 
@@ -102,7 +102,7 @@ Members are listed in ring order. Each links to the one before and after it, and
 - `pulse` is `null` when the pulse realm is not set up or cannot be read. `checkIn` is `null` if the member never checked in.
 - `pulse.vouches.recent`: the 10 newest, newest first. `note` is written by the voter: render it as plain text. `voter` is an address.
 - `fromMembers`: vouches from addresses that own a ring member. Any wallet can vouch, so this is the stronger signal. Show both numbers.
-- Vouches and check-ins are read from the pulse realm and cached for about a minute.
+- Vouches and check-ins are read from the pulse realm and refreshed in the background about every ten seconds, so a page does not wait for the chain.
 - `level`: the Pulse level, a general score of 0 to 9 points from three axes of 0 to 3: `usage` (different wallets that called the realm in 30 days, deployer and team excluded: 1, 5, 20), `trust` (vouches: 1; 3 with 1 from a member; 10 with 3 from members) and `alive` (checked in within 30 days, then 7 and 30 check-ins). Names: Listed (0), Spark (1 to 2), Pulse (3 to 5), Beacon (6 to 7), Nova (8 to 9). `known` is false until the realm has been scanned and the pulse realm could not be read. Each axis has `level`, `max`, `value`, `unit` and `next` (what the next step needs, or `null` at the top). Vouches are a community signal, not proof.
 
 **What activity means:** transactions that call the realm directly. It does not include page views or link clicks, which are not recorded on chain. Label it "calls" and "callers", not "visitors".
