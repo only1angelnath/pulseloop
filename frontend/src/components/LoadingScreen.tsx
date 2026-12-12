@@ -1,7 +1,8 @@
-
 import { useEffect } from "react";
 import { motion } from "motion/react";
-import { Activity } from "lucide-react";
+
+import logoLight from "../images/dark.png";
+import logoDark from "../images/light.png";
 
 const signalBars = [
   12, 20, 30, 17, 38, 24, 34, 15, 29, 19, 36, 13, 25,
@@ -28,6 +29,9 @@ export default function LoadingScreen() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
+      role="status"
+      aria-live="polite"
+      aria-label="Loading PulseLoop"
       className="fixed inset-0 z-[9999] flex min-h-screen items-center justify-center overflow-hidden bg-[#F0E3CE] text-[#111827] transition-colors duration-500 dark:bg-[#111827] dark:text-[#F0E3CE]"
     >
       {/* Background decoration */}
@@ -49,39 +53,35 @@ export default function LoadingScreen() {
 
       <div className="relative flex w-full max-w-md flex-col items-center px-6 text-center">
 
-        {/* Logo */}
+        {/* Logo: the same two files as the navbar. dark.png is for light
+            backgrounds and light.png for dark ones; CSS picks one. */}
         <motion.div
-          initial={{ scale: 0.7, opacity: 0, y: 15 }}
+          initial={{ scale: 0.85, opacity: 0, y: 15 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{
             duration: 0.6,
             ease: "easeOut",
           }}
-          className="mb-6 flex h-[76px] w-[76px] items-center justify-center rounded-[24px] bg-[#111827] shadow-xl shadow-[#315BFF]/15 dark:bg-[#F0E3CE] dark:shadow-black/20"
+          className="mb-5 flex w-[220px] justify-center"
         >
-          <Activity
-            size={38}
-            strokeWidth={2.5}
-            className="text-[#315BFF]"
+          <img
+            src={logoLight}
+            alt="PulseLoop"
+            className="h-auto max-h-[70px] w-full object-contain dark:hidden"
+          />
+          <img
+            src={logoDark}
+            alt="PulseLoop"
+            className="hidden h-auto max-h-[70px] w-full object-contain dark:block"
           />
         </motion.div>
-
-        {/* Brand */}
-        <motion.h1
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15, duration: 0.5 }}
-          className="text-3xl font-extrabold tracking-tight text-[#111827] dark:text-[#F0E3CE]"
-        >
-          PulseLoop<span className="text-[#315BFF]">.</span>
-        </motion.h1>
 
         {/* Tagline */}
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.5 }}
-          className="mt-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#77766C] dark:text-[#8994A7]"
+          className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#77766C] dark:text-[#8994A7]"
         >
           Join the loop. Share visitors. Show you're alive.
         </motion.p>
@@ -91,7 +91,8 @@ export default function LoadingScreen() {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.4, duration: 0.5 }}
-          className="mt-16 flex h-16 items-center justify-center gap-[5px]"
+          className="mt-14 flex h-16 items-center justify-center gap-[5px]"
+          aria-hidden="true"
         >
           {signalBars.map((height, index) => (
             <motion.div
@@ -139,12 +140,12 @@ export default function LoadingScreen() {
             />
 
             <p className="text-sm font-bold text-[#111827] dark:text-[#F0E3CE]">
-              Finding your connection.
+              Loading the loop
             </p>
           </div>
 
           <p className="mt-2 text-xs text-[#77766C] dark:text-[#8994A7]">
-            Getting your loop ready...
+            Reading the ring of Gno realms...
           </p>
         </motion.div>
 
@@ -154,6 +155,7 @@ export default function LoadingScreen() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.7 }}
           className="mt-9 w-full max-w-[190px]"
+          aria-hidden="true"
         >
           <div className="h-[4px] w-full overflow-hidden rounded-full bg-[#111827]/10 dark:bg-white/10">
             <motion.div
@@ -177,9 +179,9 @@ export default function LoadingScreen() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1, duration: 0.5 }}
-          className="absolute top-[calc(100%+65px)] whitespace-nowrap text-[10px] font-medium text-[#77766C]/70 dark:text-[#8994A7]/60"
+          className="mt-12 text-[10px] font-medium text-[#77766C]/70 dark:text-[#8994A7]/60"
         >
-          YOUR SPACE. YOUR CONNECTION. YOUR LOOP.
+          A webring for Gno realms
         </motion.p>
 
       </div>
