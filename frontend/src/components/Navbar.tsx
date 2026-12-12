@@ -341,6 +341,17 @@ function Navbar() {
                 Join the loop
                 <ArrowUpRight size={17} />
               </Link>
+
+               <Link
+  to="/members"
+  className="flex items-center justify-center gap-2 rounded-full bg-[#111827] px-5 py-3 text-[13px]  font-bold text-white shadow-md shadow-[#315BFF]/15 transition-all duration-300 hover:bg-[#111827] hover:shadow-lg hover:shadow-[#315BFF]/25 dark:bg-white dark:text-[#111827] dark:hover:bg-gray-100"
+>
+  Explore Members
+  <ArrowUpRight
+    size={16}
+    className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+  />
+</Link>
             </div>
           </motion.div>
         )}
