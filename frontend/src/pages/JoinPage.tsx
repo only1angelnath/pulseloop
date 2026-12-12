@@ -16,10 +16,11 @@ import {
 
 import { api } from '../services/api'
 import ListWithWallet from '../components/ListWithWallet'
+import { NETWORK } from '../services/network'
 
 const NAMESPACE = 'gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop'
 const RING_IMPORT = `${NAMESPACE}/ring/v1`
-const GNOWEB = 'https://onyx.testnets.gno.land'
+const GNOWEB = NETWORK.gnowebUrl
 
 type Deploy = 'absent' | 'inert' | 'live'
 
@@ -288,23 +289,29 @@ function JoinPage() {
             </ol>
 
             <p className="mt-7 break-words border-t border-white/25 pt-5 text-xs leading-6 text-white/85 sm:mt-8">
-              Running on the Onyx testnet. Already deployed and
+              Running on the {NETWORK.label}. Already deployed and
               cannot change your code? You can still be listed
               by calling <code>Add</code> on the ring from your
               account.
             </p>
 
             <p className="mt-4 break-words text-xs leading-6 text-white/85">
-              You need a little testnet GNOT to deploy. Get some at{' '}
-              <a
-                href="https://faucet.gno.land"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold underline"
-              >
-                faucet.gno.land
-              </a>{' '}
-              and choose Onyx.
+              {NETWORK.faucetUrl ? (
+                <>
+                  You need a little testnet GNOT to deploy. Get some at{' '}
+                  <a
+                    href={NETWORK.faucetUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold underline"
+                  >
+                    faucet.gno.land
+                  </a>{' '}
+                  and choose Onyx.
+                </>
+              ) : (
+                'Deploying costs real GNOT: a gas fee, plus a storage deposit of about 1 GNOT for every 10 KB of code.'
+              )}
             </p>
           </aside>
 
@@ -538,7 +545,7 @@ function StatusPanel({
       ? {
           icon: <CircleHelp size={22} />,
           head: 'Nothing deployed at this path yet',
-          body: 'Add the code below to your realm and deploy it to Onyx. This page keeps checking.',
+          body: `Add the code below to your realm and deploy it to the ${NETWORK.label}. This page keeps checking.`,
         }
       : status.deploy === 'inert'
         ? {
