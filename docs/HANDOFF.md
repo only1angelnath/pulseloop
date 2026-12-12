@@ -2,7 +2,48 @@
 
 Update at the end of every session. Newest state at the top.
 
-## START HERE: state at 2026-12-09, evening (written at the end of the Dec 9 session)
+## START HERE: state at 2026-12-12, midday (written when the previous chat ran too long)
+
+Read this section first, then the 2026-12-09 section below for the realm, API and site details, which are still true.
+
+**New rule from the organisers (Discord, 11-12 Dec): mainnet deployment is now REQUIRED**
+- Builds must be deployed on Gno.land mainnet to be judged or win a prize. RPC https://rpc.gno.land/ , chain ID `gnoland-1`.
+- Deadline is unchanged: Fri 18 Dec 2026 01:00 UTC (02:00 Lagos). Winners 21 Dec.
+- First GNOT batch was sent to the address that deployed each build on testnet (one payment per address). Receiving GNOT means the build passed initial screening and is in core team review. It is NOT yet known whether our deployer address received any. Check the balance on mainnet first.
+- Second and final batch: sent by Wed 16 Dec 13:00 UTC, only to builds that pass GPAS and initial screening by Wed 16 Dec 01:00 UTC. Nothing after that.
+- Deploy from the SAME key used on testnet. Then on DoraHacks: My BUIDLs, Gnome Tavern build, Edit, Details, and add these two lines at the top (save before the deadline):
+  `Mainnet deployment link: [gnoweb URL]`
+  `Mainnet realm or package path: [gno.land/r/yourname/project]`
+- The Builder Retention Prize looks at real usage after the hackathon, so use the mainnet deployment and share it.
+- Consequences to plan (nothing below is built yet):
+  - Mainnet realms cannot be redone like testnet ones. Freeze ring/v1 and pulse/v2 first, then deploy. Decide whether pulse/v1 and guestbook/v1 go to mainnet or stay testnet only.
+  - Backend needs mainnet RPC_URL and a mainnet indexer URL (not confirmed; find the official mainnet indexer endpoint) and the new realm paths in RING_PATH, PULSE_PATH and PROJECT_REALMS.
+  - Frontend wallet code must offer the mainnet chain (chain ID gnoland-1) and use the mainnet realm paths. Decide whether the site serves testnet or mainnet, or has a switch.
+  - The old plan said last contract deploy 14 Dec, demo video by 15 Dec, submit 17 Dec. The 16 Dec 01:00 UTC GPAS gate now sits in front of that, so mainnet deploy should happen before then.
+
+**Speed work (done, measured)**
+- Cause: the caches only filled when a visitor asked and PULSE_CACHE_SECONDS=10 made almost every visit cold. Cold /v1/members took about 31 s, a cold /v1/member about 31 s.
+- Fix: background refresh, expired answers served while one refresh runs, shared chain queries. Applied with install_speed.py, tests in backend/tests/test_cache.py (import must be `from tests.test_backend import ...`, the first version used `from test_backend import ...` and failed to collect). 112 backend tests pass.
+- Live timings after deploy: members 0.38 s, member 0.38 s, network 0.37 s; after waiting 70 s: members 1.06 s, member 0.60 s. Earlier healthz was about 0.75-0.9 s, which is the network trip from Nigeria to the London VM and cannot be fixed in the backend.
+- Verify with `git log --oneline -3` that the speed commit is pushed. The VM is Oracle in London.
+
+**Connect wallet slowness**
+- `console.time` around `window.adena.GetAccount()` gave about 666 ms. Our code is not the cause; connect is several Adena extension steps that each talk to the public RPC. Nothing to fix on our side unless we cut steps. Low priority.
+
+**John's loading screen (frontend/src/components/LoadingScreen.tsx, commit ff9028c, merged as PR #12): known problem, not fixed yet**
+- It is not lazy loading. In frontend/src/App.tsx a `useState(true)` plus `setTimeout(..., 2000)` returns `<LoadingScreen />` before the router renders. So every page load, every refresh and every deep link (for example /member?path=...) shows a 2 second splash that waits for nothing, and the real data fetches only start after it. That adds 2 s on top of the real load time and is a likely part of "the pages feel slow".
+- It also never shows real progress (the text says "Connecting to PulseLoop" but connects to nothing), and its exit animation does not run because App has no AnimatePresence.
+- The only real lazy loading in the code is `loading="lazy"` on the two screenshots in components/HowItWorks.tsx. There is no route code splitting (no React.lazy).
+- Proposed fix for the next session: show the splash at most once per browser session (sessionStorage), never on deep links, only for the time it is actually needed (for example until the first API call answers, with a maximum of about 1 s), render the routes underneath at once, and use AnimatePresence for the fade. If John wants real lazy loading, use React.lazy on the pages with a small Suspense fallback. Ask John what he saw as "not correct" before changing his design.
+
+**Still to do (carried over)**
+- Mainnet deploy and DoraHacks edit (above). Remove the test1 realm. TESTING.md checks and a check-in on a later UTC day. Back up the gnokey keybase and pulseloop.db. Outreach to outside members (Assay is the first listed member; its builder Mubaraak wanted vouches received by one realm and the trustreader example realm covers that). Record the demo video. Submit by 17 Dec.
+
+**How to work (unchanged)**
+- Run a full dump first (the user has a script that writes pulseloop-dump.txt), then read this section and the Dec 9 section before writing code.
+- Deliver fixes as complete corrected files, syntax- and import-checked, with a table of filename to destination repo path. File writes with special characters use python3 heredocs, never bash heredocs. Give terminal commands one at a time with checkpoints between big steps.
+
+## Earlier state (superseded by the section above): 2026-12-09, evening (written at the end of the Dec 9 session)
 
 Deadlines: submissions close 18 Dec 01:00 UTC (02:00 Lagos); aim to submit on 17 Dec. Last contract deploy 14 Dec. Record the demo video by about 15 Dec. Winners 21 Dec.
 
