@@ -1,9 +1,10 @@
-
 import { useEffect, useState } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
+import { AnimatePresence } from 'motion/react'
 
 import Navbar from './components/Navbar'
 import LoadingScreen from './components/LoadingScreen'
+import { API_BASE_URL } from './services/api'
 
 import HomePage from './pages/HomePage'
 import JoinPage from './pages/JoinPage'
@@ -11,26 +12,84 @@ import MembersPage from './pages/MembersPage'
 import MemberPage from './pages/MemberPage'
 import DashboardPage from './pages/DashboardPage'
 
+// The splash is a welcome, not a gate. It shows:
+//  - only on the home page (never on a deep link such as /member?path=...),
+//  - only once per browser session,
+//  - for at least SPLASH_MIN_MS (so it does not flash), and
+//  - until the API answers, or SPLASH_MAX_MS at the most.
+// The routes render underneath from the first moment, so their own data
+// requests start at once instead of after the splash.
+const SPLASH_KEY = 'pulseloop-splash-seen'
+const SPLASH_MIN_MS = 500
+const SPLASH_MAX_MS = 1200
+
+function splashWanted(pathname: string): boolean {
+  if (pathname !== '/') return false
+  try {
+    return sessionStorage.getItem(SPLASH_KEY) !== '1'
+  } catch {
+    // Storage blocked (private mode, strict settings): skip the splash.
+    return false
+  }
+}
+
 function App() {
   const location = useLocation()
-  const [loading, setLoading] = useState(true)
+  const [showSplash, setShowSplash] = useState(() => splashWanted(location.pathname))
 
   const isDashboard = location.pathname === '/dashboard'
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false)
-    }, 2000)
+    if (!showSplash) return
 
-    return () => clearTimeout(timer)
-  }, [])
+    try {
+      sessionStorage.setItem(SPLASH_KEY, '1')
+    } catch {
+      // Not fatal: the splash may show again on the next load.
+    }
 
-  if (loading) {
-    return <LoadingScreen />
-  }
+    const controller = new AbortController()
+    let cancelled = false
+    let minDone = false
+    let apiDone = false
+
+    const finish = () => {
+      if (!cancelled && minDone && apiDone) setShowSplash(false)
+    }
+
+    const minTimer = setTimeout(() => {
+      minDone = true
+      finish()
+    }, SPLASH_MIN_MS)
+
+    // Hard stop: a slow or unreachable API must never hold the page back.
+    const maxTimer = setTimeout(() => {
+      minDone = true
+      apiDone = true
+      finish()
+    }, SPLASH_MAX_MS)
+
+    fetch(`${API_BASE_URL}/healthz`, { signal: controller.signal })
+      .catch(() => {
+        // Unreachable API: the pages show their own error states.
+      })
+      .finally(() => {
+        apiDone = true
+        finish()
+      })
+
+    return () => {
+      cancelled = true
+      controller.abort()
+      clearTimeout(minTimer)
+      clearTimeout(maxTimer)
+    }
+  }, [showSplash])
 
   return (
     <>
+      <AnimatePresence>{showSplash && <LoadingScreen key="splash" />}</AnimatePresence>
+
       {!isDashboard && <Navbar />}
 
       <Routes>
