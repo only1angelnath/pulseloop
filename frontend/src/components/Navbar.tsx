@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import logoLight from '../images/dark.png'
-import logoDark from '../images/light.png'
+import logoLight from '../images/dark.webp'
+import logoDark from '../images/light.webp'
 import {
   ArrowUpRight,
   LayoutDashboard,

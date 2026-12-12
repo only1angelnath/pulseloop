@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { motion } from "motion/react";
 
-import logoLight from "../images/dark.png";
-import logoDark from "../images/light.png";
+import logoLight from "../images/dark.webp";
+import logoDark from "../images/light.webp";
 
 const signalBars = [
   12, 20, 30, 17, 38, 24, 34, 15, 29, 19, 36, 13, 25,

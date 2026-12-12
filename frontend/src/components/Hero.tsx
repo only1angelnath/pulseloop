@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import Float from '../images/floating.png'
+import Float from '../images/floating.webp'
 
 function HomePage() {
   return (
