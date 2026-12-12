@@ -13,8 +13,8 @@ import {
   Users,
 } from 'lucide-react'
 
-import logoLight from '../images/dark.png'
-import logoDark from '../images/light.png'
+import logoLight from '../images/dark.webp'
+import logoDark from '../images/light.webp'
 
 const dashboardLinks = [
   { label: 'Overview', id: 'overview', icon: LayoutDashboard },

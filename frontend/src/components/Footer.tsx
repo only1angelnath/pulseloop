@@ -10,10 +10,10 @@ import {
   MoveUpRight,
 } from 'lucide-react'
 
-import logoLight from '../images/dark.png'
+import logoLight from '../images/dark.webp'
 import { NETWORK } from '../services/network'
 import { RING_IMPORT, realmLink } from '../services/realm'
-import logoDark from '../images/light.png'
+import logoDark from '../images/light.webp'
 
 const footerLinks = {
   explore: [
