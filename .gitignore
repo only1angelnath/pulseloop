@@ -39,3 +39,4 @@ npm-debug.log*
 *.zip
 *-dump.txt
 /private/
+!.env.*.example
