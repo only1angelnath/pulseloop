@@ -4,7 +4,6 @@
   <img src="docs/images/pulseloop-logo.png" alt="PulseLoop Logo" width="250" />
 </p>
 
-<h1 align="center">PulseLoop</h1>
 
 <p align="center">
   <strong>Join the loop. Share visitors. Show you're alive.</strong>
