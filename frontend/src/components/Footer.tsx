@@ -1,13 +1,13 @@
+
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import {
   ArrowUpRight,
-  Code2,
   Mail,
-  Globe,
   MoveUpRight,
   Activity,
 } from 'lucide-react'
+import github from '../images/github-no.png'
 
 const footerLinks = {
   explore: [
@@ -155,31 +155,17 @@ function Footer() {
 
             <div className="flex items-center gap-3">
               <a
-                href="mailto:hello@pulseloop.com"
-                aria-label="Email PulseLoop"
-                className={socialLinkClass}
-              >
-                <Mail size={17} />
-              </a>
-
-              <a
                 href="https://github.com/only1angelnath/pulseloop"
                 target="_blank"
-                rel="noreferrer"
-                aria-label="GitHub"
+                rel="noopener noreferrer"
+                aria-label="Visit PulseLoop on GitHub"
                 className={socialLinkClass}
               >
-                <Code2 size={17} />
-              </a>
-
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="LinkedIn"
-                className={socialLinkClass}
-              >
-                <Globe size={17} />
+                <img
+                  src={github}
+                  alt="GitHub"
+                  className="h-5 w-5 object-contain"
+                />
               </a>
             </div>
           </motion.div>
