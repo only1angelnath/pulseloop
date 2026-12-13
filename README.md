@@ -1,7 +1,7 @@
 # PulseLoop
 
 <p align="center">
-  <img src="docs/images/pulseloop-logo.png" alt="PulseLoop Logo" width="200" />
+  <img src="docs/images/pulseloop-logo.png" alt="PulseLoop Logo" width="250" />
 </p>
 
 <h1 align="center">PulseLoop</h1>
