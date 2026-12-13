@@ -163,7 +163,7 @@ function Footer() {
               </a>
 
               <a
-                href="https://github.com"
+                href="https://github.com/only1angelnath/pulseloop"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub"
