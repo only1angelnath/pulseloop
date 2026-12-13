@@ -1,59 +1,175 @@
 # PulseLoop
 
-Join the loop, share visitors, show you're alive.
+<p align="center">
+  <img src="docs/images/pulseloop-logo.png" alt="PulseLoop Logo" width="110" />
+</p>
 
-PulseLoop is a webring for [Gno.land](https://gno.land) realms. A realm joins the loop and its page
-links to the member before it and the member after it. Anyone can vouch for a member, and a member's
-owner can check in to show it is still alive. A web app and a public API show the state of every
-member and its progress towards the Gnome Tavern Builder Retention targets.
+<h1 align="center">PulseLoop</h1>
 
-Built for the Gnome Tavern hackathon. Everything below is live on the Onyx testnet.
+<p align="center">
+  <strong>Join the loop. Share visitors. Show you're alive.</strong>
+</p>
+
+<p align="center">
+  A community-powered webring built on Gno.land.
+  <br />
+  Connect realms, discover new projects, and build a network that stays active.
+</p>
+
+<p align="center">
+  <a href="https://pulseloop-lit.vercel.app">Live App</a> ·
+  <a href="https://pulseloop.duckdns.org/v1/members">API</a> ·
+  <a href="docs/README.md">Documentation</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Network-Onyx%20Testnet-315BFF" alt="Onyx Testnet" />
+  <img src="https://img.shields.io/badge/Frontend-React-61DAFB" alt="React" />
+  <img src="https://img.shields.io/badge/Backend-FastAPI-009688" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/License-MIT-F0E3CE" alt="MIT License" />
+</p>
+
+---
+
+<!-- HERO IMAGE: Add your main PulseLoop application screenshot here.
+     Recommended: docs/images/pulseloop-hero.png
+     Use a wide screenshot showing the actual application interface. -->
+
+<p align="center">
+  <img src="docs/images/pulseloop-hero.png" alt="PulseLoop application preview" width="100%" />
+</p>
+
+## What is PulseLoop?
+
+PulseLoop is a decentralized webring for [Gno.land](https://gno.land) realms.
+
+It gives independent projects a way to connect with one another through a shared network. When a realm joins PulseLoop, it becomes part of an ordered ring, linking it to the member before it and the member after it.
+
+But PulseLoop goes beyond simple links.
+
+Members can receive community vouches, check in to show that they are still active, and build a public reputation through real on-chain activity.
+
+The network brings these signals together through a web application and public API, making it easier to discover projects, understand their activity, and see how the ecosystem is growing.
+
+**The idea is simple: projects should not have to grow alone.**
 
 ## See it live
 
-| What | Where |
+| Component | Description |
 |---|---|
-| Ring realm | [`ring/v1`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1) |
-| Pulse realm (vouches, check-ins) | [`pulse/v2`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2) |
-| Guestbook (a real member anyone can sign) | [`guestbook/v1`](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1) |
-| Demo members | [Alpha](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha), [Beta](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta), [Gamma](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma) |
-| Web app | https://pulseloop-lit.vercel.app |
-| API | https://pulseloop.duckdns.org/v1/members |
+| [Web application](https://pulseloop-lit.vercel.app) | Explore the network and member pages |
+| [Ring realm](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1) | The ordered list of network members |
+| [Pulse realm](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2) | Vouches and member check-ins |
+| [Guestbook](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1) | Public community messages |
+| Demo members | [Alpha](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha) · [Beta](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta) · [Gamma](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma) |
+| [Public API](https://pulseloop.duckdns.org/v1/members) | Read network data programmatically |
 
-```bash
-curl -s https://pulseloop.duckdns.org/v1/members
-```
+Everything is currently deployed on the Onyx testnet.
+
+## The application
+
+<!-- DASHBOARD IMAGE: Recommended: docs/images/pulseloop-dashboard.png
+     Show the main application/dashboard with the network overview. -->
+
+<p align="center">
+  <img src="docs/images/pulseloop-dashboard.png" alt="PulseLoop dashboard" width="100%" />
+</p>
+
+PulseLoop brings network discovery and member activity into one place.
+
+- **Discover members:** Explore projects connected to the network.
+- **Explore member profiles:** View individual member information and activity.
+- **Track community signals:** See vouches and check-in history.
+- **Follow the network:** Navigate between connected members.
+- **Join the loop:** Follow the steps to connect your own realm.
 
 ## How it works
 
-```
-Member realms --Join--> Ring realm (chain)  <--reads-- Pulse realm (chain)
-                              |                              |
-                              +---- Backend (reads chain and indexer) ----> Web app
-                                          |
-                                          +--> badge.svg and the public API
+PulseLoop is built around connected on-chain realms, a read-only backend, and a web application.
+
+<!-- NETWORK DIAGRAM: Recommended: docs/images/pulseloop-network.png
+     Create a clean diagram showing Member Realms -> Ring + Pulse -> Backend -> Web App/API. -->
+
+<p align="center">
+  <img src="docs/images/pulseloop-network.png" alt="PulseLoop network architecture overview" width="100%" />
+</p>
+
+### The core components
+
+**1. Ring**
+
+The ring is an ordered list of member realms. When a realm joins, it becomes part of the network and receives links to its two neighbours.
+
+**2. Pulse**
+
+The pulse realm tracks community activity through two main features:
+
+- Vouches from other wallets.
+- Daily check-ins from member owners.
+
+**3. Guestbook**
+
+A public message wall that is also a member of the ring. Anyone can leave a message.
+
+**4. Backend**
+
+The backend reads on-chain information and the Onyx indexer, processes network activity, and exposes a public API.
+
+**5. Frontend**
+
+The web application displays the network, member profiles, activity, and joining instructions.
+
+The chain remains the source of truth. The backend only reads and caches on-chain data.
+
+## Architecture
+
+```text
+                 MEMBER REALMS
+                       |
+                       v
+                +-------------+
+                |  RING REALM |
+                +-------------+
+                       |
+                       v
+                +-------------+
+                | PULSE REALM |
+                +-------------+
+                       |
+                       v
+              +------------------+
+              |     BACKEND      |
+              |   FastAPI/API    |
+              +------------------+
+                       |
+              +--------+--------+
+              |                 |
+              v                 v
+        +-----------+     +-----------+
+        |  WEB APP  |     | PUBLIC API|
+        +-----------+     +-----------+
 ```
 
-- **Ring** (`realm/ring`): an ordered list of realms. A realm joins in its own `init`, and its page
-  shows links to its two neighbours.
-- **Pulse** (`realm/pulse_v2`, live; `realm/pulse` is the earlier v1): a second realm that reads the ring.
-  - `Vouch(path, note)`: any wallet can vouch for a member, with an optional note of up to 80 bytes.
-    You cannot vouch for your own realm. Vouching again replaces your note. `Unvouch(path)` takes it back.
-  - `CheckIn(path)`: the owner of a member realm says it is alive. Once per UTC day. A realm that
-    checked in during the last 30 days is "alive".
-- **Guestbook** (`realm/guestbook`): a public wall and a member of the ring. `Sign(message)` leaves a
-  line of up to 120 bytes from any account. Each address keeps its latest 5 lines and the book keeps the
-  latest 100. Only the owner can delete a line, to deal with spam. A signature costs about 0.105 GNOT on
-  Onyx, most of it a refundable storage deposit.
-- **Backend** (`backend/`): reads the chain and the Onyx indexer, counts calls to each realm, and
-  serves the API.
-- **Web app** (`frontend/`): the ring map, a page per member, and the join steps.
+<!-- ARCHITECTURE IMAGE: Optional replacement for the text diagram above.
+     Recommended: docs/images/pulseloop-architecture.png -->
 
-The chain is the source of truth. The backend only reads and caches it.
+### Technology
+
+| Layer | Technology |
+|---|---|
+| On-chain logic | Gno.land |
+| Smart contract realms | Gno |
+| Frontend | React, Vite |
+| Backend | Python, FastAPI |
+| Database | SQLite |
+| Network | Onyx Testnet |
+| Wallet | Adena |
 
 ## Add your realm
 
-Replace `YOUR_ADDRESS`, `myapp` and `My App`. Titles are 1 to 40 bytes.
+Any Gno.land realm can join PulseLoop by integrating the ring package.
+
+Replace `YOUR_ADDRESS`, `myapp`, and `My App` with your own values. Titles are 1 to 40 bytes.
 
 ```go
 package myapp
@@ -61,49 +177,72 @@ package myapp
 import "gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1"
 
 const (
-	selfPath = "gno.land/r/YOUR_ADDRESS/myapp"
-	owner    = address("YOUR_ADDRESS")
+    selfPath = "gno.land/r/YOUR_ADDRESS/myapp"
+    owner    = address("YOUR_ADDRESS")
 )
 
 // init runs once, when the realm is approved: it adds the realm to PulseLoop.
 func init(cur realm) {
-	ring.Join(cross(cur), "My App")
+    ring.Join(cross(cur), "My App")
 }
 
 // JoinLoop joins again after LeaveLoop. Only the owner can call it.
 func JoinLoop(cur realm) {
-	assertOwner(cur)
-	ring.Join(cross(cur), "My App")
+    assertOwner(cur)
+    ring.Join(cross(cur), "My App")
 }
 
 // LeaveLoop removes this realm from PulseLoop. Only the owner can call it.
 func LeaveLoop(cur realm) {
-	assertOwner(cur)
-	ring.Leave(cross(cur))
+    assertOwner(cur)
+    ring.Leave(cross(cur))
 }
 
 func assertOwner(cur realm) {
-	if cur.Previous().Address() != owner {
-		panic("only the owner can do this")
-	}
+    if cur.Previous().Address() != owner {
+        panic("only the owner can do this")
+    }
 }
 
 func Render(_ string) string {
-	return "# My App\n\nWhat my app does." + ring.Footer(selfPath)
+    return "# My App\n\nWhat my app does." + ring.Footer(selfPath)
 }
 ```
 
 Deploy your realm and wait until it is approved. It joins by itself; there is nothing to call.
 
-- Check the state of a realm: `https://pulseloop.duckdns.org/v1/status?path=gno.land/r/YOUR_ADDRESS/myapp` returns `absent`, `inert` (waiting for approval) or `live`, and whether it has joined.
+### Important notes
+
+- Check the state of a realm using `https://pulseloop.duckdns.org/v1/status?path=gno.land/r/YOUR_ADDRESS/myapp`. It returns `absent`, `inert` (waiting for approval), or `live`, and whether the realm has joined.
 - An already deployed realm cannot be changed, so to join, deploy a new version with this code.
 - To rejoin after `LeaveLoop`, call `JoinLoop`.
 - Already deployed and cannot change it? Call `Add` on the ring from your account to be listed (at most 3 realms per address). Listed realms appear in the ring and in their neighbours' links, but show no links of their own.
 - If approval takes more than a few minutes, check that every import path exists on chain.
 
-## Vouch and check in
+## Vouches and check-ins
 
-On the web app, connect the Adena wallet (desktop browser) on any member page, then vouch, check in or sign the guestbook there. Adena is not on mobile yet. The command line below does the same thing.
+PulseLoop uses community vouches and owner check-ins to give members visible activity signals.
+
+### Vouching
+
+Any wallet can vouch for a member and optionally leave a short note. Members cannot vouch for themselves.
+
+### Check-ins
+
+A member's owner can check in once per UTC day to confirm that the realm is still active.
+
+A realm that checked in during the last 30 days is considered alive.
+
+<!-- MEMBER PROFILE IMAGE: Recommended: docs/images/member-profile.png
+     Show a member page with vouches, check-ins, and activity. -->
+
+<p align="center">
+  <img src="docs/images/member-profile.png" alt="PulseLoop member profile" width="100%" />
+</p>
+
+On the web app, connect the Adena wallet (desktop browser) on any member page, then vouch, check in, or sign the guestbook there. Adena is not on mobile yet.
+
+The command line below does the same thing.
 
 ```bash
 export NS=gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop
@@ -121,13 +260,11 @@ gnokey maketx call -pkgpath "$NS/pulse/v2" -func CheckIn -args "gno.land/r/YOUR_
 gnokey query vm/qeval -data "$NS/pulse/v2.VouchCount(\"$NS/demo/v1/alpha\")" -remote $REMOTE
 ```
 
-On Onyx, a first vouch cost about 0.147 GNOT in total (most of it a refundable storage deposit) and a
-check-in about 0.072 GNOT.
+On Onyx, a first vouch cost about 0.147 GNOT in total (most of it a refundable storage deposit) and a check-in about 0.072 GNOT.
 
 ## Read PulseLoop from your realm
 
-Another realm can import the pulse realm and read it. In
-`gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2`, `path` is the full realm path of a ring member:
+Another realm can import the pulse realm and read it. In `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2`, `path` is the full realm path of a ring member.
 
 | Function | Returns |
 |---|---|
@@ -136,11 +273,21 @@ Another realm can import the pulse realm and read it. In
 | `Alive(path string) bool` | Checked in during the last 30 days |
 | `LastCheckIn(path string) string` | `unixtime<TAB>count`, or empty if it never checked in |
 
-Vouches are stored per member realm path. There is no call for "did this address vouch" and none for the vouches an address has given, so page `VouchList` for the realm, and list the member paths with `ring.List(offset, limit)` in the ring package. A realm holds at most 300 vouches and any wallet can vouch (25 per address), so treat vouches as a community signal, not proof. A working example that imports `pulse/v2` and parses these reads is in `realm/example/v1/trustreader` (tested with `gno test`, not deployed).
+Vouches are stored per member realm path. There is no call for "did this address vouch" and none for the vouches an address has given, so page `VouchList` for the realm, and list the member paths with `ring.List(offset, limit)` in the ring package.
 
-## API
+A realm holds at most 300 vouches and any wallet can vouch (25 per address), so treat vouches as a community signal, not proof.
 
-Read-only, JSON, no login. Details and examples: [`docs/api.md`](docs/api.md).
+A working example that imports `pulse/v2` and parses these reads is in `realm/example/v1/trustreader` (tested with `gno test`, not deployed).
+
+## Public API
+
+PulseLoop exposes a read-only JSON API. No login is required.
+
+Base URL:
+
+```text
+https://pulseloop.duckdns.org
+```
 
 | Endpoint | Returns |
 |---|---|
@@ -151,6 +298,16 @@ Read-only, JSON, no login. Details and examples: [`docs/api.md`](docs/api.md).
 | `GET /v1/badge.svg?path=` | A level badge for your own website or README (`&style=card` for the larger one) |
 | `GET /v1/guestbook` | The latest lines in the PulseLoop guestbook |
 
+Full endpoint documentation and examples: [`docs/api.md`](docs/api.md).
+
+### Example: Read the members
+
+```bash
+curl -s https://pulseloop.duckdns.org/v1/members
+```
+
+### Add a PulseLoop badge to your README
+
 ```markdown
 ![PulseLoop](https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp)
 ```
@@ -158,49 +315,93 @@ Read-only, JSON, no login. Details and examples: [`docs/api.md`](docs/api.md).
 On a website, use an image:
 
 ```html
-<a href="https://pulseloop-lit.vercel.app/member?path=gno.land/r/YOUR_ADDRESS/myapp"><img src="https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp&amp;style=card" alt="PulseLoop level"></a>
+<a href="https://pulseloop-lit.vercel.app/member?path=gno.land/r/YOUR_ADDRESS/myapp">
+  <img
+    src="https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp&amp;style=card"
+    alt="PulseLoop level"
+  >
+</a>
 ```
 
-The badge shows the realm's Pulse level (Listed, Spark, Pulse, Beacon or Nova), earned from real use, vouches and check-ins. The member page on the site shows how to reach the next level.
+The badge shows the realm's Pulse level: Listed, Spark, Pulse, Beacon, or Nova. Levels are earned from real use, vouches, and check-ins.
+
+<!-- GUESTBOOK IMAGE: Optional. Recommended: docs/images/pulseloop-guestbook.png -->
+
+<p align="center">
+  <img src="docs/images/pulseloop-guestbook.png" alt="PulseLoop guestbook" width="100%" />
+</p>
 
 ## What the numbers mean
 
-- **Activity** counts transactions that call a member realm directly, and the distinct addresses that
-  made them. It never counts page visits, because a visit is not a transaction. We call these
-  calls and callers, not visitors.
-- **Retention progress** compares those calls with the Builder Retention targets: unique addresses,
-  transactions that call the realm, and monthly active addresses. The realm's deployer and our own team
-  wallets are never counted. We cannot see whether another wallet was funded by a team, so the
-  numbers are estimates, and on a testnet they are a preview.
+- **Activity** counts transactions that call a member realm directly, and the distinct addresses that made them. It never counts page visits, because a visit is not a transaction. We call these calls and callers, not visitors.
+- **Retention progress** compares those calls with the Builder Retention targets: unique addresses, transactions that call the realm, and monthly active addresses. The realm's deployer and our own team wallets are never counted. We cannot see whether another wallet was funded by a team, so the numbers are estimates, and on a testnet they are a preview.
 - Only direct calls count, as confirmed by the organisers. A call made through another realm does not.
-- Vouches from any wallet count as a community signal, not as proof of trust. Anyone can create
-  wallets, so the member page also shows how many vouches come from owners of other members.
+- Vouches from any wallet count as a community signal, not as proof of trust. Anyone can create wallets, so the member page also shows how many vouches come from owners of other members.
 
-## Develop
+## Development
 
-Requires Gno v1.8.0, Python 3.12 and Node 22.
+### Requirements
+
+- Gno v1.8.0
+- Python 3.12
+- Node 22
+
+### Clone the repository
 
 ```bash
 git clone https://github.com/only1angelnath/pulseloop.git
-cd pulseloop/realm
+cd pulseloop
+```
+
+### Test the realms
+
+```bash
+cd realm
+
 (cd ring && gno test .)
 (cd pulse && gno test .)
 (cd pulse_v2 && gno test .)
 (cd guestbook && gno test .)
 (cd demo/v1/gamma && gno test .)
 (cd example/v1/trustreader && gno test .)
-
-cd ../backend
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python3 -m pytest -q
-cp .env.example .env      # then uvicorn app.main:app --port 8000
-
-cd ../frontend
-npm ci && npm run dev     # set VITE_API_BASE_URL to use the live API
 ```
 
-## Layout
+### Run the backend
+
+```bash
+cd ../backend
+
+python3 -m venv .venv
+source .venv/bin/activate
+
+pip install -r requirements.txt
+python3 -m pytest -q
+
+cp .env.example .env
+uvicorn app.main:app --port 8000
+```
+
+### Run the frontend
+
+```bash
+cd ../frontend
+
+npm ci
+npm run dev
+```
+
+Set `VITE_API_BASE_URL` to use the live API.
+
+## Project structure
+
+```text
+pulseloop/
+├── backend/       # FastAPI backend and SQLite
+├── docs/          # Project documentation
+├── frontend/      # React and Vite web application
+├── realm/         # Gno realms and demo members
+└── scripts/       # Project scripts
+```
 
 | Folder | Contents |
 |---|---|
@@ -209,7 +410,7 @@ npm ci && npm run dev     # set VITE_API_BASE_URL to use the live API
 | `frontend/` | Web app (React and Vite) |
 | `docs/` | [Project docs](docs/README.md), including [deployment](docs/DEPLOYMENT.md) and the [API](docs/api.md) |
 
-## Known limits
+## Known limitations
 
 - The ring holds at most 200 members.
 - One admin (the PulseLoop deployer) can remove a member and block its path. This is a trust assumption, and the admin cannot be changed.
@@ -218,7 +419,7 @@ npm ci && npm run dev     # set VITE_API_BASE_URL to use the live API
 - Each address can give at most 25 vouches, and each member can hold at most 300.
 - The backend uses the Onyx indexer, which the organisers confirmed as the supported endpoint. It follows one chain at a time.
 
-## Not built
+## Not built yet
 
 Known gaps in this version:
 
