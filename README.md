@@ -4,7 +4,6 @@
   <img src="docs/images/pulseloop-logo.png" alt="PulseLoop Logo" width="250" />
 </p>
 
-
 <p align="center">
   <strong>Join the loop. Share visitors. Show you're alive.</strong>
 </p>
@@ -22,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Mainnet-live-16A34A" alt="Gno.land mainnet: live" />
+  <img src="https://img.shields.io/badge/Mainnet-ring%20live%2C%20pulse%20in%20review-F59E0B" alt="Gno.land mainnet: ring live, pulse in review" />
   <img src="https://img.shields.io/badge/Network-Onyx%20Testnet-315BFF" alt="Onyx Testnet" />
   <img src="https://img.shields.io/badge/Frontend-React-61DAFB" alt="React" />
   <img src="https://img.shields.io/badge/Backend-FastAPI-009688" alt="FastAPI" />
@@ -55,27 +54,27 @@ The network brings these signals together through a web application and public A
 
 ## See it live
 
-| Component | Description |
-|---|---|
-| [Web application](https://pulseloop-lit.vercel.app) | Explore the network and member pages |
-| [Ring realm](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1) | The ordered list of network members |
-| [Pulse realm](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2) | Vouches and member check-ins |
-| [Guestbook](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1) | Public community messages |
-| Demo members | [Alpha](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha) · [Beta](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta) · [Gamma](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma) |
-| [Public API](https://pulseloop.duckdns.org/v1/members) | Read network data programmatically |
+| Component                                                                                                    | Description                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Web application](https://pulseloop-lit.vercel.app)                                                           | Explore the network and member pages                                                                                                                                                                                                                                                                                              |
+| [Ring realm](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1)     | The ordered list of network members                                                                                                                                                                                                                                                                                               |
+| [Pulse realm](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2)   | Vouches and member check-ins                                                                                                                                                                                                                                                                                                      |
+| [Guestbook](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1) | Public community messages                                                                                                                                                                                                                                                                                                         |
+| Demo members                                                                                                 | [Alpha](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha) · [Beta](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta) · [Gamma](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma) |
+| [Public API](https://pulseloop.duckdns.org/v1/members)                                                        | Read network data programmatically                                                                                                                                                                                                                                                                                                |
 
 The web app and API currently read the Onyx testnet, where everything above is live.
 
 ### Gno.land mainnet (gnoland-1)
 
-The same realms are deployed on mainnet at the same paths, because the paths use the deployer's address. All five packages are live on mainnet: the ring, the pulse realm, the guestbook and the two demo members.
+The same realms are deployed on mainnet at the same paths, because the paths use the deployer's address. The ring and the two demo members are live. The pulse and guestbook realms are waiting for the organisers' package review (GPAS), and their pages open once they are approved.
 
-| Package | Status |
-| --- | --- |
-| [Ring realm](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1) | Live |
-| [Pulse realm](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2) | Live |
-| [Guestbook](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1) | Live |
-| Demo members | [Alpha](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha) · [Beta](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta) | Live |
+| Package                                                                                        | Status                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Ring realm](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1)     | Live                                                                                                                                                                                     |
+| [Pulse realm](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2)   | Deployed, in review                                                                                                                                                                      |
+| [Guestbook](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1) | Deployed, in review                                                                                                                                                                      |
+| Demo members                                                                                   | [Alpha](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha) · [Beta](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta) |
 
 ## The application
 
@@ -166,15 +165,15 @@ The chain remains the source of truth. The backend only reads and caches on-chai
 
 ### Technology
 
-| Layer | Technology |
-|---|---|
-| On-chain logic | Gno.land |
-| Smart contract realms | Gno |
-| Frontend | React, Vite |
-| Backend | Python, FastAPI |
-| Database | SQLite |
-| Network | Onyx testnet (web app and API); Gno.land mainnet (all five packages live) |
-| Wallet | Adena |
+| Layer                 | Technology                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| On-chain logic        | Gno.land                                                                                    |
+| Smart contract realms | Gno                                                                                         |
+| Frontend              | React, Vite                                                                                 |
+| Backend               | Python, FastAPI                                                                             |
+| Database              | SQLite                                                                                      |
+| Network               | Onyx testnet (web app and API); Gno.land mainnet (ring live, pulse and guestbook in review) |
+| Wallet                | Adena                                                                                       |
 
 ## Add your realm
 
@@ -281,12 +280,12 @@ Use `-chainid gnoland-1` and `REMOTE=https://rpc.gno.land:443` in the commands a
 
 Another realm can import the pulse realm and read it. In `gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2`, `path` is the full realm path of a ring member.
 
-| Function | Returns |
-|---|---|
-| `VouchCount(path string) int` | Vouches the member has received |
+| Function                                             | Returns                                                                              |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `VouchCount(path string) int`                      | Vouches the member has received                                                      |
 | `VouchList(path string, offset, limit int) string` | One line per vouch, tab separated: voter address, note, unix time. Up to 50 per page |
-| `Alive(path string) bool` | Checked in during the last 30 days |
-| `LastCheckIn(path string) string` | `unixtime<TAB>count`, or empty if it never checked in |
+| `Alive(path string) bool`                          | Checked in during the last 30 days                                                   |
+| `LastCheckIn(path string) string`                  | `unixtime<TAB>count`, or empty if it never checked in                              |
 
 Vouches are stored per member realm path. There is no call for "did this address vouch" and none for the vouches an address has given, so page `VouchList` for the realm, and list the member paths with `ring.List(offset, limit)` in the ring package.
 
@@ -304,14 +303,14 @@ Base URL:
 https://pulseloop.duckdns.org
 ```
 
-| Endpoint | Returns |
-|---|---|
-| `GET /v1/members` | The ring in order, with 30-day activity and the vouch count of each member |
-| `GET /v1/member?path=` | One member: neighbours, daily activity, retention progress, vouches, check-ins |
-| `GET /v1/status?path=` | Whether a realm path is deployed, waiting for approval, and joined |
-| `GET /v1/network` | PulseLoop's own progress towards the retention targets |
+| Endpoint                    | Returns                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| `GET /v1/members`         | The ring in order, with 30-day activity and the vouch count of each member        |
+| `GET /v1/member?path=`    | One member: neighbours, daily activity, retention progress, vouches, check-ins    |
+| `GET /v1/status?path=`    | Whether a realm path is deployed, waiting for approval, and joined                |
+| `GET /v1/network`         | PulseLoop's own progress towards the retention targets                            |
 | `GET /v1/badge.svg?path=` | A level badge for your own website or README (`&style=card` for the larger one) |
-| `GET /v1/guestbook` | The latest lines in the PulseLoop guestbook |
+| `GET /v1/guestbook`       | The latest lines in the PulseLoop guestbook                                       |
 
 Full endpoint documentation and examples: [`docs/api.md`](docs/api.md).
 
@@ -332,7 +331,7 @@ On a website, use an image:
 ```html
 <a href="https://pulseloop-lit.vercel.app/member?path=gno.land/r/YOUR_ADDRESS/myapp">
   <img
-    src="https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp&amp;style=card"
+    src="https://pulseloop.duckdns.org/v1/badge.svg?path=gno.land/r/YOUR_ADDRESS/myapp&style=card"
     alt="PulseLoop level"
   >
 </a>
@@ -418,12 +417,12 @@ pulseloop/
 └── scripts/       # Project scripts
 ```
 
-| Folder | Contents |
-|---|---|
-| `realm/` | Ring realm, pulse realm and demo members |
-| `backend/` | API (FastAPI and SQLite) |
-| `frontend/` | Web app (React and Vite) |
-| `docs/` | [Project docs](docs/README.md), including [deployment](docs/DEPLOYMENT.md) and the [API](docs/api.md) |
+| Folder        | Contents                                                                                           |
+| ------------- | -------------------------------------------------------------------------------------------------- |
+| `realm/`    | Ring realm, pulse realm and demo members                                                           |
+| `backend/`  | API (FastAPI and SQLite)                                                                           |
+| `frontend/` | Web app (React and Vite)                                                                           |
+| `docs/`     | [Project docs](docs/README.md), including [deployment](docs/DEPLOYMENT.md) and the [API](docs/api.md) |
 
 ## Known limitations
 
@@ -433,7 +432,7 @@ pulseloop/
 - The ring does not check that a listed realm exists.
 - Each address can give at most 25 vouches, and each member can hold at most 300.
 - The backend uses the Onyx indexer, which the organisers confirmed as the supported endpoint. It follows one chain at a time.
-- A separate backend is needed for mainnet and is not running yet. Until it runs, the web app and API read the Onyx testnet.
+- A separate backend is needed for mainnet and is not running yet. Until the mainnet packages are approved, the app reads the Onyx testnet.
 
 ## Not built yet
 
@@ -446,7 +445,7 @@ Known gaps in this version:
 - Unlinking Telegram from the web app. Send `/stop` to the bot instead.
 - On-chain snapshots of metrics.
 - A mobile wallet. Adena is desktop only.
-- A mainnet backend and web app. The five realms are live on mainnet, but the web app and API still read the Onyx testnet.
+- Full mainnet go-live. The ring and two demo members are live on mainnet; the pulse and guestbook realms are waiting for package approval. The web app and API still read the Onyx testnet.
 
 ## Licence
 
