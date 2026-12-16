@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Mainnet-deployed%2C%20in%20review-F59E0B" alt="Gno.land mainnet: deployed, in review" />
+  <img src="https://img.shields.io/badge/Mainnet-ring%20live%2C%20pulse%20in%20review-F59E0B" alt="Gno.land mainnet: ring live, pulse in review" />
   <img src="https://img.shields.io/badge/Network-Onyx%20Testnet-315BFF" alt="Onyx Testnet" />
   <img src="https://img.shields.io/badge/Frontend-React-61DAFB" alt="React" />
   <img src="https://img.shields.io/badge/Backend-FastAPI-009688" alt="FastAPI" />
@@ -68,14 +68,14 @@ The web app and API currently read the Onyx testnet, where everything above is l
 
 ### Gno.land mainnet (gnoland-1)
 
-The same realms are deployed on mainnet at the same paths, because the paths use the deployer's address. They are waiting for the organisers' package review (GPAS), so a page opens once its package is approved.
+The same realms are deployed on mainnet at the same paths, because the paths use the deployer's address. The ring and the two demo members are live. The pulse and guestbook realms are waiting for the organisers' package review (GPAS), and their pages open once they are approved.
 
 | Package | Status |
 | --- | --- |
-| [Ring realm](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1) | Deployed, in review |
+| [Ring realm](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1) | Live |
 | [Pulse realm](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2) | Deployed, in review |
 | [Guestbook](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1) | Deployed, in review |
-| Demo members | [Alpha](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha) · [Beta](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta), deployed, in review |
+| Demo members | [Alpha](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha) · [Beta](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta) | Live |
 
 ## The application
 
@@ -173,7 +173,7 @@ The chain remains the source of truth. The backend only reads and caches on-chai
 | Frontend | React, Vite |
 | Backend | Python, FastAPI |
 | Database | SQLite |
-| Network | Onyx testnet (web app and API); Gno.land mainnet (deployed, in review) |
+| Network | Onyx testnet (web app and API); Gno.land mainnet (ring live, pulse and guestbook in review) |
 | Wallet | Adena |
 
 ## Add your realm
@@ -446,7 +446,7 @@ Known gaps in this version:
 - Unlinking Telegram from the web app. Send `/stop` to the bot instead.
 - On-chain snapshots of metrics.
 - A mobile wallet. Adena is desktop only.
-- Mainnet go-live. The realms are deployed on mainnet and waiting for package approval. The web app and API still read the Onyx testnet.
+- Full mainnet go-live. The ring and two demo members are live on mainnet; the pulse and guestbook realms are waiting for package approval. The web app and API still read the Onyx testnet.
 
 ## Licence
 
