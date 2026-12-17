@@ -1,23 +1,12 @@
-# Project docs
+# PulseLoop docs
 
-Read in this order. Each fact lives in one place; link to it instead of copying it.
+| Document | What it covers |
+| --- | --- |
+| [api.md](api.md) | The public read-only API: endpoints, fields and examples |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How the realms, backend and web app fit together |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Deploying the realms, checking approval, and measured costs |
+| [DECISIONS.md](DECISIONS.md) | Design decisions and the reasons behind them |
+| [AUDIT.md](AUDIT.md) | Notes from a self-review of the ring realm (not an independent audit) |
+| [TESTING.md](TESTING.md) | How the realms, backend and web app are tested |
 
-| File | What it answers |
-|---|---|
-| HANDOFF.md | Where are we right now? Start here. |
-| PRD.md | What are we building, for whom, and why? |
-| SCOPE.md | What is in and out? |
-| ARCHITECTURE.md | How do the parts fit? |
-| DESIGN.md | What does the user see? |
-| BRANDING.md | Name, voice, look |
-| IMPLEMENTATION_PLAN.md | What happens when, and who does it |
-| WORKFLOW.md | How the two of us work together |
-| CLAUDE.md | How to work with Claude |
-| AGENT.md | Rules for any AI coding agent |
-| TESTING.md | What we test and how |
-| DEPLOYMENT.md | How to deploy, and what goes wrong |
-| AUDIT.md | Known risks in the code |
-| DECISIONS.md | Why we chose things |
-| SUBMISSION.md | Hackathon rules, checklist, demo script |
-
-| api.md | The contract between backend and frontend |
+The main README has the overview, the live links and how to add your realm.
