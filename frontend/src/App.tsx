@@ -4,6 +4,7 @@ import { AnimatePresence } from 'motion/react'
 
 import Navbar from './components/Navbar'
 import LoadingScreen from './components/LoadingScreen'
+import NetworkSwitch from './components/NetworkSwitch'
 import { API_BASE_URL } from './services/api'
 
 import HomePage from './pages/HomePage'
@@ -91,6 +92,7 @@ function App() {
       <AnimatePresence>{showSplash && <LoadingScreen key="splash" />}</AnimatePresence>
 
       {!isDashboard && <Navbar />}
+      {!isDashboard && <NetworkSwitch />}
 
       <Routes>
         <Route path="/" element={<HomePage />} />
