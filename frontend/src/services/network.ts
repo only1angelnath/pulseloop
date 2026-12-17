@@ -13,6 +13,8 @@ export type NetworkConfig = {
   faucetUrl: string | null // mainnet has no faucet
   isTestnet: boolean
   label: string // reads after "the", e.g. "Run on the Onyx testnet"
+  switchLabel: string // text of the link to the other network's web app
+  switchUrl: string // address of the other network's web app
 }
 
 const NETWORKS: Record<NetworkId, NetworkConfig> = {
@@ -25,6 +27,8 @@ const NETWORKS: Record<NetworkId, NetworkConfig> = {
     faucetUrl: 'https://faucet.gno.land',
     isTestnet: true,
     label: 'Onyx testnet',
+    switchLabel: 'See PulseLoop on mainnet',
+    switchUrl: 'https://pulseloop-mainnet.vercel.app',
   },
   mainnet: {
     id: 'mainnet',
@@ -35,6 +39,8 @@ const NETWORKS: Record<NetworkId, NetworkConfig> = {
     faucetUrl: null,
     isTestnet: false,
     label: 'Gno.land mainnet',
+    switchLabel: 'Try PulseLoop on testnet',
+    switchUrl: 'https://pulseloop-lit.vercel.app',
   },
 }
 
