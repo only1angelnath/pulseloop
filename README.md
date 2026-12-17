@@ -34,9 +34,6 @@
 
 ---
 
-<!-- HERO IMAGE: Add your main PulseLoop application screenshot here.
-     Recommended: docs/images/pulseloop-hero.png
-     Use a wide screenshot showing the actual application interface. -->
 
 <p align="center">
   <img src="docs/images/pulseloop-hero.png" alt="PulseLoop application preview" width="100%" />
@@ -85,8 +82,6 @@ The same realms are deployed on mainnet at the same paths, because the paths use
 
 ## The application
 
-<!-- DASHBOARD IMAGE: Recommended: docs/images/pulseloop-dashboard.png
-     Show the main application/dashboard with the network overview. -->
 
 <p align="center">
   <img src="docs/images/pulseloop-dashboard.png" alt="PulseLoop dashboard" width="100%" />
@@ -104,8 +99,6 @@ PulseLoop brings network discovery and member activity into one place.
 
 PulseLoop is built around connected on-chain realms, a read-only backend, and a web application.
 
-<!-- NETWORK DIAGRAM: Recommended: docs/images/pulseloop-network.png
-     Create a clean diagram showing Member Realms -> Ring + Pulse -> Backend -> Web App/API. -->
 
 <p align="center">
   <img src="docs/images/pulseloop-network.png" alt="PulseLoop network architecture overview" width="100%" />
@@ -167,8 +160,6 @@ The chain remains the source of truth. The backend only reads and caches on-chai
         +-----------+     +-----------+
 ```
 
-<!-- ARCHITECTURE IMAGE: Optional replacement for the text diagram above.
-     Recommended: docs/images/pulseloop-architecture.png -->
 
 ### Technology
 
@@ -250,8 +241,6 @@ A member's owner can check in once per UTC day to confirm that the realm is stil
 
 A realm that checked in during the last 30 days is considered alive.
 
-<!-- MEMBER PROFILE IMAGE: Recommended: docs/images/member-profile.png
-     Show a member page with vouches, check-ins, and activity. -->
 
 <p align="center">
   <img src="docs/images/member-profile.png" alt="PulseLoop member profile" width="100%" />
@@ -346,7 +335,6 @@ On a website, use an image:
 
 The badge shows the realm's Pulse level: Listed, Spark, Pulse, Beacon, or Nova. Levels are earned from real use, vouches, and check-ins.
 
-<!-- GUESTBOOK IMAGE: Optional. Recommended: docs/images/pulseloop-guestbook.png -->
 
 <p align="center">
   <img src="docs/images/pulseloop-guestbook.png" alt="PulseLoop guestbook" width="100%" />
