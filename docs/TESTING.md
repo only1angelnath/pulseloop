@@ -28,7 +28,7 @@ chain unreachable. Retention: deployer excluded, repeat callers counted once, fa
 ignored, 30-day boundary.
 
 ## Frontend (to do)
-Every state listed in DESIGN.md, plus a phone-sized screen.
+Every state of each screen, plus a phone-sized screen.
 
 ## Before submitting
 - Follow the join instructions from a fresh address.
