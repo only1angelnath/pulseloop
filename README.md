@@ -1,7 +1,10 @@
 # PulseLoop
 
 <p align="center">
-  <img src="docs/images/pulseloop-logo.png" alt="PulseLoop Logo" width="250" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/pulseloop-logo-on-dark.png">
+    <img src="docs/images/pulseloop-logo-on-light.png" alt="PulseLoop" width="360" />
+  </picture>
 </p>
 
 <p align="center">
