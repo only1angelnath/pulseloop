@@ -16,12 +16,13 @@
 
 <p align="center">
   <a href="https://pulseloop-lit.vercel.app">Live App</a> ·
+  <a href="https://pulseloop-mainnet.vercel.app">Mainnet App</a> ·
   <a href="https://pulseloop.duckdns.org/v1/members">API</a> ·
   <a href="docs/README.md">Documentation</a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Mainnet-ring%20live%2C%20pulse%20in%20review-F59E0B" alt="Gno.land mainnet: ring live, pulse in review" />
+  <img src="https://img.shields.io/badge/Mainnet-live-16A34A" alt="Gno.land mainnet: live" />
   <img src="https://img.shields.io/badge/Network-Onyx%20Testnet-315BFF" alt="Onyx Testnet" />
   <img src="https://img.shields.io/badge/Frontend-React-61DAFB" alt="React" />
   <img src="https://img.shields.io/badge/Backend-FastAPI-009688" alt="FastAPI" />
@@ -63,18 +64,21 @@ The network brings these signals together through a web application and public A
 | Demo members                                                                                                 | [Alpha](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha) · [Beta](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta) · [Gamma](https://onyx.testnets.gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/gamma) |
 | [Public API](https://pulseloop.duckdns.org/v1/members)                                                        | Read network data programmatically                                                                                                                                                                                                                                                                                                |
 
-The web app and API currently read the Onyx testnet, where everything above is live.
+The main web app and API read the Onyx testnet, where everything above is live. A separate web app and API read Gno.land mainnet, described below.
 
 ### Gno.land mainnet (gnoland-1)
 
-The same realms are deployed on mainnet at the same paths, because the paths use the deployer's address. The ring and the two demo members are live. The pulse and guestbook realms are waiting for the organisers' package review (GPAS), and their pages open once they are approved.
+The same realms are deployed on mainnet at the same paths, because the paths use the deployer's address. All five packages are live on mainnet: the ring, the pulse realm, the guestbook and the two demo members.
 
-| Package                                                                                        | Status                                                                                                                                                                                   |
-| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Ring realm](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1)     | Live                                                                                                                                                                                     |
-| [Pulse realm](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2)   | Deployed, in review                                                                                                                                                                      |
-| [Guestbook](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1) | Deployed, in review                                                                                                                                                                      |
-| Demo members                                                                                   | [Alpha](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha) · [Beta](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta) |
+- Mainnet web app: https://pulseloop-mainnet.vercel.app
+- Mainnet API: https://pulseloop.duckdns.org/mainnet/v1/members
+
+| Package | Status |
+| --- | --- |
+| [Ring realm](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/ring/v1) | Live |
+| [Pulse realm](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/pulse/v2) | Live |
+| [Guestbook](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/guestbook/v1) | Live |
+| Demo members: [Alpha](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/alpha) · [Beta](https://gno.land/r/g18utprklrkcj0ayw4f7jhnrpq6a5j5fncf9ld2t/pulseloop/demo/v1/beta) | Live |
 
 ## The application
 
@@ -172,7 +176,7 @@ The chain remains the source of truth. The backend only reads and caches on-chai
 | Frontend              | React, Vite                                                                                 |
 | Backend               | Python, FastAPI                                                                             |
 | Database              | SQLite                                                                                      |
-| Network               | Onyx testnet (web app and API); Gno.land mainnet (ring live, pulse and guestbook in review) |
+| Network | Gno.land mainnet and Onyx testnet, each with its own API and web app |
 | Wallet                | Adena                                                                                       |
 
 ## Add your realm
@@ -432,7 +436,7 @@ pulseloop/
 - The ring does not check that a listed realm exists.
 - Each address can give at most 25 vouches, and each member can hold at most 300.
 - The backend uses the Onyx indexer, which the organisers confirmed as the supported endpoint. It follows one chain at a time.
-- A separate backend is needed for mainnet and is not running yet. Until the mainnet packages are approved, the app reads the Onyx testnet.
+- Mainnet and Onyx use separate backends and separate retention counts. The mainnet counts start on 2026-12-16, when the ring was deployed.
 
 ## Not built yet
 
@@ -445,7 +449,6 @@ Known gaps in this version:
 - Unlinking Telegram from the web app. Send `/stop` to the bot instead.
 - On-chain snapshots of metrics.
 - A mobile wallet. Adena is desktop only.
-- Full mainnet go-live. The ring and two demo members are live on mainnet; the pulse and guestbook realms are waiting for package approval. The web app and API still read the Onyx testnet.
 
 ## Licence
 
